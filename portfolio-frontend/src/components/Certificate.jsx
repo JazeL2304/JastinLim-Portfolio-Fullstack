@@ -278,6 +278,8 @@ function CertCard({ cert, onClick }) {
         <img
           src={cert.image}
           alt={cert.title}
+          loading="eager"
+          decoding="async"
           style={{
             width: '100%',
             display: 'block',
@@ -370,6 +372,16 @@ function Certificate() {
     }, 4000);
     return () => clearInterval(timer);
   }, [maxStart]);
+
+  // Preload all certificate images into memory to eliminate delay
+  useEffect(() => {
+    certificates.forEach((c) => {
+      if (c.image) {
+        const img = new Image();
+        img.src = c.image;
+      }
+    });
+  }, []);
 
   const [headerRef, headerVisible] = useScrollAnimation(0.1);
   const [bodyRef, bodyVisible] = useScrollAnimation(0.1);

@@ -285,7 +285,8 @@ const ProjectCard = memo(function ProjectCard({ project, onCardClick }) {
           <img
             src={project.image}
             alt={project.title}
-            loading="lazy"
+            loading="eager"
+            decoding="async"
             style={{
               width: '100%', height: '100%', objectFit: 'cover', display: 'block',
               objectPosition:
@@ -596,6 +597,16 @@ function Projects() {
     }, 4000);
     return () => clearInterval(timer);
   }, [maxStart]);
+
+  // Preload all project images into browser memory to eliminate delay
+  useEffect(() => {
+    projects.forEach((p) => {
+      if (p.image) {
+        const img = new Image();
+        img.src = p.image;
+      }
+    });
+  }, [projects]);
 
   const canPrev = startIdx > 0;
   const canNext = startIdx < maxStart;

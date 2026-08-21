@@ -86,6 +86,8 @@ function About() {
             <img
               src={myPhoto}
               alt="Jastin Lim"
+              loading="eager"
+              decoding="async"
               style={{
                 width: '100%',
                 maxWidth: '320px',

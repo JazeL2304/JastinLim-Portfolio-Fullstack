@@ -156,6 +156,8 @@ function Hero() {
           <img
             src={myPhoto}
             alt="Jastin Lim"
+            loading="eager"
+            decoding="async"
             style={{
               width: '280px',
               objectFit: 'contain',
