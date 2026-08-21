@@ -14,6 +14,7 @@ import {
   IoCloseOutline,
   IoAlertCircleOutline,
   IoLayersOutline,
+  IoStatsChartOutline,
 } from 'react-icons/io5';
 import { SiFigma } from 'react-icons/si';
 import SumateraUtaraImg from '../assets/photo/project/SumateraUtaraProject.png';
@@ -28,6 +29,8 @@ import FOLKSInstituteWebsiteImg from '../assets/photo/project/FOLKSInstituteWebs
 import CretivoxEDURANCETESTImg from '../assets/photo/project/CretivoxEDURANCETEST.png';
 import SuaraEksporXPIDIImg from '../assets/photo/project/SuaraEksporXPIDI.png';
 import UangkuImg from '../assets/photo/project/Uangku.png';
+import EcommerceProjectImg from '../assets/photo/project/EcommerceProject.png';
+import SuperstoreProjectImg from '../assets/photo/project/SuperstoreProject.png';
 
 // Modal
 const Modal = memo(({ show, onClose, message }) => {
@@ -539,6 +542,32 @@ function Projects() {
       demoLink: '',
       isFigma: false,
     },
+    {
+      id: 13,
+      title: 'Superstore Data Analytics Dashboard',
+      description: 'Dashboard analitik interaktif berbasis Streamlit untuk menganalisis data penjualan Superstore, tren performa bisnis, segmentasi pelanggan, dan visualisasi profitabilitas.',
+      category: 'Data Analytics',
+      techStack: ['Python', 'Streamlit', 'Pandas', 'Data Visualization'],
+      icon: IoStatsChartOutline,
+      image: SuperstoreProjectImg,
+      status: 'Production',
+      githubLink: '',
+      demoLink: 'https://superstore-project-otusuprncnhx65h47prirb.streamlit.app/',
+      isFigma: false,
+    },
+    {
+      id: 14,
+      title: 'E-Commerce Data Analytics Dashboard',
+      description: 'Platform dashboard analitik e-commerce interaktif untuk eksplorasi data transaksi, analisis perilaku konsumen, metrik penjualan, serta analisis tren bisnis.',
+      category: 'Data Analytics',
+      techStack: ['Python', 'Pandas', 'Data Analytics', 'Data Visualization'],
+      icon: IoStatsChartOutline,
+      image: EcommerceProjectImg,
+      status: 'Production',
+      githubLink: '',
+      demoLink: 'https://ecommerce-project-beige-nine.vercel.app/',
+      isFigma: false,
+    },
   ], []);
 
   const selectedProject = useMemo(
@@ -546,7 +575,7 @@ function Projects() {
     [projects, selectedProjectId]
   );
 
-  const filters = ['All', 'Web App', 'Mobile App', 'Design', 'Game'];
+  const filters = ['All', 'Web App', 'Mobile App', 'Design', 'Game', 'Data Analytics'];
 
   const filteredProjects = useMemo(() =>
     selectedFilter === 'All' ? projects : projects.filter((p) => p.category === selectedFilter),
