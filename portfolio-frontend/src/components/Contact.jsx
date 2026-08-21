@@ -11,7 +11,7 @@ import {
   IoCloseCircleOutline,
   IoCloseOutline,
 } from 'react-icons/io5';
-import myPhoto from '../assets/photo/FOTO_JASTIN_1.jpg';
+import myPhoto from '../assets/photo/FOTO_JASTIN_1.webp';
 
 // ─── Result Modal ──────────────────────────────────────────────────
 function ResultModal({ type, message, onClose }) {

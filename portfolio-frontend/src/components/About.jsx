@@ -1,6 +1,6 @@
 import React from 'react';
 import { useScrollAnimation } from '../hooks/useScrollAnimation';
-import myPhoto from '../assets/photo/FOTO_JASTIN_1.jpg';
+import myPhoto from '../assets/photo/FOTO_JASTIN_1.webp';
 import { IoLogoGithub, IoBriefcaseOutline, IoSchoolOutline, IoOpenOutline } from 'react-icons/io5';
 import { GitHubCalendar } from 'react-github-calendar';
 import { Tooltip as ReactTooltip } from 'react-tooltip';

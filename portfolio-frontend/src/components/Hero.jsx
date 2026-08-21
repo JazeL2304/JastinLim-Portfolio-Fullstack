@@ -4,20 +4,20 @@ import {
   IoCheckmarkCircleOutline,
   IoAlertCircleOutline
 } from 'react-icons/io5';
-import myPhoto from '../assets/photo/FOTO_JASTIN_2.png';
+import myPhoto from '../assets/photo/FOTO_JASTIN_2.webp';
 import cvFile from '../assets/cv/Jastin Lim-resume.pdf';
 
 // Tech icon assets
-import reactIcon from '../assets/photo/react.png';
-import tailwindIcon from '../assets/photo/tailwind.png';
-import phpIcon from '../assets/photo/php.png';
-import laravelIcon from '../assets/photo/laravel.png';
-import pythonIcon from '../assets/photo/python.png';
-import mysqlIcon from '../assets/photo/mysql.png';
-import javascriptIcon from '../assets/photo/javascript.png';
-import kotlinIcon from '../assets/photo/kotlin.png';
-import unityIcon from '../assets/photo/unity.png';
-import figmaIcon from '../assets/photo/figma.png';
+import reactIcon from '../assets/photo/react.webp';
+import tailwindIcon from '../assets/photo/tailwind.webp';
+import phpIcon from '../assets/photo/php.webp';
+import laravelIcon from '../assets/photo/laravel.webp';
+import pythonIcon from '../assets/photo/python.webp';
+import mysqlIcon from '../assets/photo/mysql.webp';
+import javascriptIcon from '../assets/photo/javascript.webp';
+import kotlinIcon from '../assets/photo/kotlin.webp';
+import unityIcon from '../assets/photo/unity.webp';
+import figmaIcon from '../assets/photo/figma.webp';
 
 // Scattered across the entire hero — positions in % of viewport
 // Left side: 5 icons, Right side: 5 icons, spread top-to-bottom

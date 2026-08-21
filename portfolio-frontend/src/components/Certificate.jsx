@@ -7,18 +7,18 @@ import {
   IoRibbonOutline,
 } from 'react-icons/io5';
 
-import AIHuaweiImg from '../assets/photo/certificate/AIHuawei.jpg';
-import DatabaseHuaweiImg from '../assets/photo/certificate/DatabaseHuawei.jpg';
-import IntroductiontoPythonImg from '../assets/photo/certificate/IntroductiontoPython.jpg';
-import PythonintermediateImg from '../assets/photo/certificate/PythonIntermediate.jpg';
-import DataScienceDicodingImg from '../assets/photo/certificate/DataScienceDicoding.png';
-import BelajarDasarManajemenProyekImg from '../assets/photo/certificate/Belajar Dasar Manajemen Proyek Dicoding.png';
-import BelajarDasarUXDesignImg from '../assets/photo/certificate/Belajar Dasar UX Design Dicoding.png';
-import BelajarFundamentalGenerativeAIImg from '../assets/photo/certificate/Belajar Fundamental Generative AI Dicoding.png';
-import BelajarPenerapanAIWebImg from '../assets/photo/certificate/Belajar Penerapan AI di Aplikasi Web Dicoding.png';
-import MembangunSistemMLImg from '../assets/photo/certificate/Membangun Sistem Machine Learning Dicoding.png';
-import PengembanganGenAILLMImg from '../assets/photo/certificate/Pengembangan Generative AI berbasis LLM Dicoding.png';
-import PromptEngineeringImg from '../assets/photo/certificate/Prompt Engineering untuk Software Developer Dicoding.png';
+import AIHuaweiImg from '../assets/photo/certificate/AIHuawei.webp';
+import DatabaseHuaweiImg from '../assets/photo/certificate/DatabaseHuawei.webp';
+import IntroductiontoPythonImg from '../assets/photo/certificate/IntroductiontoPython.webp';
+import PythonintermediateImg from '../assets/photo/certificate/PythonIntermediate.webp';
+import DataScienceDicodingImg from '../assets/photo/certificate/DataScienceDicoding.webp';
+import BelajarDasarManajemenProyekImg from '../assets/photo/certificate/Belajar Dasar Manajemen Proyek Dicoding.webp';
+import BelajarDasarUXDesignImg from '../assets/photo/certificate/Belajar Dasar UX Design Dicoding.webp';
+import BelajarFundamentalGenerativeAIImg from '../assets/photo/certificate/Belajar Fundamental Generative AI Dicoding.webp';
+import BelajarPenerapanAIWebImg from '../assets/photo/certificate/Belajar Penerapan AI di Aplikasi Web Dicoding.webp';
+import MembangunSistemMLImg from '../assets/photo/certificate/Membangun Sistem Machine Learning Dicoding.webp';
+import PengembanganGenAILLMImg from '../assets/photo/certificate/Pengembangan Generative AI berbasis LLM Dicoding.webp';
+import PromptEngineeringImg from '../assets/photo/certificate/Prompt Engineering untuk Software Developer Dicoding.webp';
 
 const certificates = [
   {

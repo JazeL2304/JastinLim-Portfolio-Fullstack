@@ -17,20 +17,20 @@ import {
   IoStatsChartOutline,
 } from 'react-icons/io5';
 import { SiFigma } from 'react-icons/si';
-import SumateraUtaraImg from '../assets/photo/project/SumateraUtaraProject.png';
-import PTSumberCahayaImg from '../assets/photo/project/PTSumberCahayaTimurProject.png';
-import HarbourMindImg from '../assets/photo/project/HarbourMindProject.png';
-import TheLazyJannahImg from '../assets/photo/project/TheLazyJannahProject.png';
-import AplikasiRSRJProjectImg from '../assets/photo/project/AplikasiRSRJProject.png';
-import TodolistProjectImg from '../assets/photo/project/TodolistProject.png';
-import CoWasteImg from '../assets/photo/project/CoWaste.png';
-import TunasMahardikaImg from '../assets/photo/project/TunasMahardika.png';
-import FOLKSInstituteWebsiteImg from '../assets/photo/project/FOLKSInstituteWebsite.png';
-import CretivoxEDURANCETESTImg from '../assets/photo/project/CretivoxEDURANCETEST.png';
-import SuaraEksporXPIDIImg from '../assets/photo/project/SuaraEksporXPIDI.png';
-import UangkuImg from '../assets/photo/project/Uangku.png';
-import EcommerceProjectImg from '../assets/photo/project/EcommerceProject.png';
-import SuperstoreProjectImg from '../assets/photo/project/SuperstoreProject.png';
+import SumateraUtaraImg from '../assets/photo/project/SumateraUtaraProject.webp';
+import PTSumberCahayaImg from '../assets/photo/project/PTSumberCahayaTimurProject.webp';
+import HarbourMindImg from '../assets/photo/project/HarbourMindProject.webp';
+import TheLazyJannahImg from '../assets/photo/project/TheLazyJannahProject.webp';
+import AplikasiRSRJProjectImg from '../assets/photo/project/AplikasiRSRJProject.webp';
+import TodolistProjectImg from '../assets/photo/project/TodolistProject.webp';
+import CoWasteImg from '../assets/photo/project/CoWaste.webp';
+import TunasMahardikaImg from '../assets/photo/project/TunasMahardika.webp';
+import FOLKSInstituteWebsiteImg from '../assets/photo/project/FOLKSInstituteWebsite.webp';
+import CretivoxEDURANCETESTImg from '../assets/photo/project/CretivoxEDURANCETEST.webp';
+import SuaraEksporXPIDIImg from '../assets/photo/project/SuaraEksporXPIDI.webp';
+import UangkuImg from '../assets/photo/project/Uangku.webp';
+import EcommerceProjectImg from '../assets/photo/project/EcommerceProject.webp';
+import SuperstoreProjectImg from '../assets/photo/project/SuperstoreProject.webp';
 
 // Modal
 const Modal = memo(({ show, onClose, message }) => {
@@ -551,7 +551,7 @@ function Projects() {
       icon: IoStatsChartOutline,
       image: SuperstoreProjectImg,
       status: 'Production',
-      githubLink: '',
+      githubLink: 'https://github.com/JazeL2304/superstore-project',
       demoLink: 'https://superstore-project-otusuprncnhx65h47prirb.streamlit.app/',
       isFigma: false,
     },
@@ -564,7 +564,7 @@ function Projects() {
       icon: IoStatsChartOutline,
       image: EcommerceProjectImg,
       status: 'Production',
-      githubLink: '',
+      githubLink: 'https://github.com/JazeL2304/ecommerce-project',
       demoLink: 'https://ecommerce-project-beige-nine.vercel.app/',
       isFigma: false,
     },
