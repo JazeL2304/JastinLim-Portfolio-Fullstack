@@ -151,9 +151,23 @@ function Hero() {
           <span style={{ color: '#FF3300' }}>LIM.</span>
         </h1>
 
-        {/* Photo */}
-        <div style={{ marginBottom: '32px' }}>
+        {/* Photo with zoom-in entrance & glowing effect */}
+        <div style={{ marginBottom: '32px', position: 'relative', display: 'inline-block' }}>
+          <div
+            style={{
+              position: 'absolute',
+              top: '50%',
+              left: '50%',
+              transform: 'translate(-50%, -50%)',
+              width: '280px',
+              height: '280px',
+              background: 'radial-gradient(circle, rgba(255, 51, 0, 0.35) 0%, rgba(255, 51, 0, 0) 70%)',
+              pointerEvents: 'none',
+              zIndex: 0,
+            }}
+          />
           <img
+            className="hero-photo-animated"
             src={myPhoto}
             alt="Jastin Lim"
             loading="eager"
@@ -161,9 +175,11 @@ function Hero() {
             style={{
               width: '280px',
               objectFit: 'contain',
-              filter: 'grayscale(20%) contrast(1.1)',
               display: 'block',
               margin: '0 auto',
+              position: 'relative',
+              zIndex: 1,
+              cursor: 'pointer',
             }}
           />
         </div>
