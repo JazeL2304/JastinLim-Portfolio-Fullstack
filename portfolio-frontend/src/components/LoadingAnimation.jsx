@@ -11,13 +11,13 @@ function LoadingAnimation({ isExiting, onComplete }) {
           if (onComplete) {
             setTimeout(() => {
               onComplete();
-            }, 150);
+            }, 120);
           }
           return 100;
         }
         return prev + 4;
       });
-    }, 30);
+    }, 28);
     return () => clearInterval(interval);
   }, [onComplete]);
 
@@ -32,22 +32,24 @@ function LoadingAnimation({ isExiting, onComplete }) {
         flexDirection: 'column',
         alignItems: 'center',
         justifyContent: 'center',
-        transform: isExiting ? 'translateY(-100%)' : 'translateY(0)',
-        transition: 'transform 0.85s cubic-bezier(0.77, 0, 0.175, 1)',
+        transform: isExiting ? 'scale(1.25)' : 'scale(1)',
+        opacity: isExiting ? 0 : 1,
+        filter: isExiting ? 'blur(16px)' : 'blur(0px)',
+        transition: 'transform 0.8s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), filter 0.7s ease',
         pointerEvents: isExiting ? 'none' : 'auto',
-        willChange: 'transform',
+        willChange: 'transform, opacity, filter',
       }}
     >
-      {/* Inner wrapper that fades out & scales up during exit */}
+      {/* Inner wrapper */}
       <div
         style={{
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
           justifyContent: 'center',
-          transform: isExiting ? 'scale(1.1) translateY(-30px)' : 'scale(1) translateY(0)',
+          transform: isExiting ? 'scale(0.88)' : 'scale(1)',
           opacity: isExiting ? 0 : 1,
-          transition: 'transform 0.5s cubic-bezier(0.77, 0, 0.175, 1), opacity 0.4s ease',
+          transition: 'transform 0.6s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.5s ease',
         }}
       >
         {/* Logo */}
