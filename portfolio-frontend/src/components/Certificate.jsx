@@ -131,7 +131,7 @@ const certificates = [
   },
 ];
 
-// ─── Detail Modal (reference style) ──────────────────────────────
+// ─── Detail Modal ──────────────────────────────────────────────────
 function CertModal({ cert, onClose }) {
   if (!cert) return null;
   return (
@@ -271,10 +271,13 @@ function CertCard({ cert, onClick }) {
         background: '#fff',
         transition: 'all 0.18s ease',
         position: 'relative',
+        height: '300px',
+        display: 'flex',
+        flexDirection: 'column',
       }}
     >
       {/* Image container */}
-      <div style={{ position: 'relative', borderBottom: '3px solid #000', overflow: 'hidden' }}>
+      <div style={{ position: 'relative', borderBottom: '3px solid #000', overflow: 'hidden', height: '200px', flexShrink: 0 }}>
         <img
           src={cert.image}
           alt={cert.title}
@@ -282,9 +285,9 @@ function CertCard({ cert, onClick }) {
           decoding="async"
           style={{
             width: '100%',
+            height: '100%',
             display: 'block',
             objectFit: 'cover',
-            height: '200px',
             transition: 'transform 0.4s ease',
             transform: hovered ? 'scale(1.04)' : 'scale(1)',
           }}
@@ -318,15 +321,17 @@ function CertCard({ cert, onClick }) {
       </div>
 
       {/* Info */}
-      <div style={{ padding: '16px' }}>
+      <div style={{ padding: '14px 16px', flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', overflow: 'hidden' }}>
         <h3 style={{
           fontFamily: "'Space Grotesk', sans-serif",
-          fontWeight: 700, fontSize: '15px',
-          color: '#000', marginBottom: '8px', marginTop: 0,
+          fontWeight: 700, fontSize: '14px',
+          color: '#000', margin: 0,
+          height: '38px', lineHeight: '1.35',
+          display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden',
         }}>
           {cert.title}
         </h3>
-        <div style={{ display: 'flex', gap: '16px', alignItems: 'center' }}>
+        <div style={{ display: 'flex', gap: '12px', alignItems: 'center', height: '20px' }}>
           <span style={{
             fontSize: '12px', color: '#555',
             fontFamily: "'Space Grotesk', sans-serif", fontWeight: 500,
@@ -347,6 +352,7 @@ function Certificate() {
   const [selectedCert, setSelectedCert] = useState(null);
   const [startIdx, setStartIdx] = useState(0);
   const [visibleItems, setVisibleItems] = useState(3);
+  const [isPaused, setIsPaused] = useState(false);
 
   useEffect(() => {
     const handleResize = () => {
@@ -367,11 +373,12 @@ function Certificate() {
   const maxStart = Math.max(0, totalCerts - visibleItems);
 
   useEffect(() => {
+    if (isPaused) return;
     const timer = setInterval(() => {
       setStartIdx((prev) => (prev >= maxStart ? 0 : prev + 1));
-    }, 4000);
+    }, 7000);
     return () => clearInterval(timer);
-  }, [maxStart]);
+  }, [maxStart, isPaused]);
 
   // Preload all certificate images into memory to eliminate delay
   useEffect(() => {
@@ -397,7 +404,6 @@ function Certificate() {
 
   const canPrev = startIdx > 0;
   const canNext = startIdx < maxStart;
-  const visibleCerts = certificates.slice(startIdx, startIdx + visibleItems);
 
   return (
     <div style={{ background: '#F5F5F5', padding: '100px 40px', overflow: 'hidden' }}>
@@ -442,25 +448,33 @@ function Certificate() {
           </div>
         </div>
 
-        {/* ── Certificates carousel ── */}
+        {/* ── Certificates sliding carousel track ── */}
         <div
           ref={bodyRef}
           className={`scroll-hidden ${bodyVisible ? 'animate-zoom-in' : ''}`}
-          style={{ marginBottom: '64px' }}
+          style={{ marginBottom: '64px', overflow: 'hidden', width: '100%', position: 'relative' }}
+          onMouseEnter={() => setIsPaused(true)}
+          onMouseLeave={() => setIsPaused(false)}
         >
-          <div style={{
-            display: 'grid',
-            gridTemplateColumns: `repeat(${visibleItems}, 1fr)`,
-            gap: '24px',
-          }}>
-            {visibleCerts.map((cert) => (
-              <CertCard key={cert.id} cert={cert} onClick={setSelectedCert} />
+          <div
+            className="projects-track"
+            style={{
+              transform: `translateX(calc(-${startIdx} * (100% + 24px) / ${visibleItems}))`,
+            }}
+          >
+            {certificates.map((cert) => (
+              <div
+                key={cert.id}
+                style={{
+                  flex: `0 0 calc((100% - ${(visibleItems - 1) * 24}px) / ${visibleItems})`,
+                  minWidth: 0,
+                  display: 'flex',
+                  flexDirection: 'column',
+                }}
+              >
+                <CertCard cert={cert} onClick={setSelectedCert} />
+              </div>
             ))}
-            {visibleCerts.length < visibleItems &&
-              Array.from({ length: visibleItems - visibleCerts.length }).map((_, i) => (
-                <div key={`ghost-${i}`} style={{ border: '3px dashed #ddd', background: 'transparent' }} />
-              ))
-            }
           </div>
 
           {/* Dot indicators */}
@@ -473,7 +487,7 @@ function Certificate() {
                   style={{
                     width: i === startIdx ? '24px' : '8px', height: '8px',
                     background: i === startIdx ? '#FF3300' : '#ccc',
-                    border: 'none', cursor: 'pointer', transition: 'all 0.2s', padding: 0,
+                    border: 'none', cursor: 'pointer', transition: 'all 0.25s ease', padding: 0,
                   }}
                 />
               ))}
