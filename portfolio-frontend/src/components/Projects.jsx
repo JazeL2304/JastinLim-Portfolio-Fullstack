@@ -277,12 +277,13 @@ const ProjectCard = memo(function ProjectCard({ project, onCardClick }) {
         background: '#fff',
         display: 'flex',
         flexDirection: 'column',
+        height: '430px',
         overflow: 'hidden',
         cursor: 'pointer',
       }}
     >
       {/* Image */}
-      <div style={{ position: 'relative', height: '220px', overflow: 'hidden', borderBottom: '3px solid #000' }}>
+      <div style={{ position: 'relative', height: '210px', flexShrink: 0, overflow: 'hidden', borderBottom: '3px solid #000' }}>
         {project.image ? (
           <img
             src={project.image}
@@ -334,18 +335,24 @@ const ProjectCard = memo(function ProjectCard({ project, onCardClick }) {
       </div>
 
       {/* Tech tags */}
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', padding: '12px 16px', borderBottom: '1px solid #eee' }}>
+      <div style={{
+        height: '76px', flexShrink: 0,
+        display: 'flex', flexWrap: 'wrap', gap: '6px',
+        padding: '10px 16px', alignContent: 'flex-start',
+        borderBottom: '1px solid #eee', overflow: 'hidden',
+      }}>
         {project.techStack.map((tech, i) => (
           <span key={i} className="nb-tag-outline" style={{ fontSize: '10px' }}>{tech}</span>
         ))}
       </div>
 
       {/* Content */}
-      <div style={{ padding: '16px', flex: 1 }}>
+      <div style={{ padding: '16px', flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
         <h3 style={{
           fontFamily: "'Space Grotesk', sans-serif",
           fontWeight: 700, fontSize: '15px', color: '#000',
-          marginBottom: '6px', marginTop: 0,
+          height: '42px', lineHeight: '1.35', margin: '0 0 6px 0',
+          display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden',
         }}>
           {project.title}
         </h3>
