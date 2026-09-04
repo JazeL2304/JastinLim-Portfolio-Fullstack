@@ -776,28 +776,35 @@ function Projects() {
           ))}
         </div>
 
-        {/* Projects Carousel Grid */}
+        {/* Projects Carousel Sliding Track */}
         <div
           ref={projectsRef}
           className={`scroll-hidden ${projectsVisible ? 'animate-slide-up' : ''}`}
+          style={{ overflow: 'hidden', width: '100%', position: 'relative' }}
+          onMouseEnter={() => setIsPaused(true)}
+          onMouseLeave={() => setIsPaused(false)}
         >
           <div
-            key={`${selectedFilter}-${startIdx}`}
-            className="projects-carousel-grid"
-            onMouseEnter={() => setIsPaused(true)}
-            onMouseLeave={() => setIsPaused(false)}
+            className="projects-track"
             style={{
-              display: 'grid',
-              gridTemplateColumns: `repeat(${visibleItems}, 1fr)`,
-              gap: '24px',
+              transform: `translateX(calc(-${startIdx} * (100% + 24px) / ${visibleItems}))`,
             }}
           >
-            {visibleProjects.map((project) => (
-              <ProjectCard
+            {filteredProjects.map((project) => (
+              <div
                 key={project.id}
-                project={project}
-                onCardClick={(p) => setSelectedProjectId(p.id)}
-              />
+                style={{
+                  flex: `0 0 calc((100% - ${(visibleItems - 1) * 24}px) / ${visibleItems})`,
+                  minWidth: 0,
+                  display: 'flex',
+                  flexDirection: 'column',
+                }}
+              >
+                <ProjectCard
+                  project={project}
+                  onCardClick={(p) => setSelectedProjectId(p.id)}
+                />
+              </div>
             ))}
           </div>
 
