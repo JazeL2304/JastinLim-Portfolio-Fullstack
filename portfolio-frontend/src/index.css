@@ -326,3 +326,23 @@ canvas {
   opacity: 1;
   pointer-events: auto;
 }
+
+/* ============================================ */
+/* PROJECTS CAROUSEL TRANSITION                */
+/* ============================================ */
+
+@keyframes projectGridFadeIn {
+  0% {
+    opacity: 0.25;
+    transform: translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.projects-carousel-grid {
+  animation: projectGridFadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: opacity, transform;
+}

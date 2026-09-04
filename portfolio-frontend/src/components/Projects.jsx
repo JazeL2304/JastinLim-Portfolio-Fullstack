@@ -368,6 +368,7 @@ function Projects() {
   const [startIdx, setStartIdx] = useState(0);
   const [selectedProjectId, setSelectedProjectId] = useState(null);
   const [visibleItems, setVisibleItems] = useState(3);
+  const [isPaused, setIsPaused] = useState(false);
 
   useEffect(() => {
     const handleResize = () => {
@@ -620,11 +621,12 @@ function Projects() {
   const maxStart = Math.max(0, filteredProjects.length - visibleItems);
 
   useEffect(() => {
+    if (isPaused) return;
     const timer = setInterval(() => {
       setStartIdx((prev) => (prev >= maxStart ? 0 : prev + 1));
-    }, 4000);
+    }, 7000);
     return () => clearInterval(timer);
-  }, [maxStart]);
+  }, [maxStart, isPaused]);
 
   // Preload all project images into browser memory to eliminate delay
   useEffect(() => {
@@ -780,6 +782,10 @@ function Projects() {
           className={`scroll-hidden ${projectsVisible ? 'animate-slide-up' : ''}`}
         >
           <div
+            key={`${selectedFilter}-${startIdx}`}
+            className="projects-carousel-grid"
+            onMouseEnter={() => setIsPaused(true)}
+            onMouseLeave={() => setIsPaused(false)}
             style={{
               display: 'grid',
               gridTemplateColumns: `repeat(${visibleItems}, 1fr)`,
