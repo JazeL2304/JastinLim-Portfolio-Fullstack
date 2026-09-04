@@ -11,13 +11,13 @@ function LoadingAnimation({ isExiting, onComplete }) {
           if (onComplete) {
             setTimeout(() => {
               onComplete();
-            }, 120);
+            }, 100);
           }
           return 100;
         }
-        return prev + 4;
+        return prev + 5;
       });
-    }, 28);
+    }, 25);
     return () => clearInterval(interval);
   }, [onComplete]);
 
@@ -32,12 +32,10 @@ function LoadingAnimation({ isExiting, onComplete }) {
         flexDirection: 'column',
         alignItems: 'center',
         justifyContent: 'center',
-        transform: isExiting ? 'scale(1.25)' : 'scale(1)',
         opacity: isExiting ? 0 : 1,
-        filter: isExiting ? 'blur(16px)' : 'blur(0px)',
-        transition: 'transform 0.8s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), filter 0.7s ease',
+        transition: 'opacity 0.6s ease-out',
         pointerEvents: isExiting ? 'none' : 'auto',
-        willChange: 'transform, opacity, filter',
+        willChange: 'opacity',
       }}
     >
       {/* Inner wrapper */}
@@ -47,9 +45,8 @@ function LoadingAnimation({ isExiting, onComplete }) {
           flexDirection: 'column',
           alignItems: 'center',
           justifyContent: 'center',
-          transform: isExiting ? 'scale(0.88)' : 'scale(1)',
           opacity: isExiting ? 0 : 1,
-          transition: 'transform 0.6s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.5s ease',
+          transition: 'opacity 0.4s ease-out',
         }}
       >
         {/* Logo */}

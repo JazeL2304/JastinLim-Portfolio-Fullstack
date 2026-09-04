@@ -19,7 +19,7 @@ function App() {
     setIsExiting(true);
     setTimeout(() => {
       setIsFinished(true);
-    }, 850);
+    }, 650);
   }, []);
 
   useEffect(() => {
