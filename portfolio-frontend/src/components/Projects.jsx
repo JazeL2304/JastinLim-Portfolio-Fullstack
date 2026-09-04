@@ -31,6 +31,8 @@ import SuaraEksporXPIDIImg from '../assets/photo/project/SuaraEksporXPIDI.webp';
 import UangkuImg from '../assets/photo/project/Uangku.webp';
 import EcommerceProjectImg from '../assets/photo/project/EcommerceProject.webp';
 import SuperstoreProjectImg from '../assets/photo/project/SuperstoreProject.webp';
+import HeritageTreeImg from '../assets/photo/project/HeritageTree.webp';
+import KromaStudioImg from '../assets/photo/project/KromaStudio.webp';
 
 // Modal
 const Modal = memo(({ show, onClose, message }) => {
@@ -567,6 +569,32 @@ function Projects() {
       status: 'Production',
       githubLink: 'https://github.com/JazeL2304/ecommerce-project',
       demoLink: 'https://ecommerce-project-beige-nine.vercel.app/',
+      isFigma: false,
+    },
+    {
+      id: 15,
+      title: 'HeritageTree — Imperial Family Lineage Ledger',
+      description: 'Platform ledger silsilah keluarga kerajaan interaktif untuk mencatat, memvisualisasikan, dan mengelola silsilah keturunan kekaisaran secara terstruktur dan elegan.',
+      category: 'Web App',
+      techStack: ['React JS', 'Tailwind CSS', 'JavaScript'],
+      icon: IoGlobeOutline,
+      image: HeritageTreeImg,
+      status: 'Production',
+      githubLink: 'https://github.com/JazeL2304/heritage-tree',
+      demoLink: 'https://heritage-tree-pi.vercel.app/',
+      isFigma: false,
+    },
+    {
+      id: 16,
+      title: 'KROMA STUDIO — Minimalist Swiss Editorial & Photobooth',
+      description: 'Website studio fotografi & photobooth bergaya estetika Minimalist Swiss Editorial dengan tampilan visual tinggi, galeri portofolio, dan antarmuka interaktif.',
+      category: 'Web App',
+      techStack: ['React JS', 'Tailwind CSS', 'JavaScript'],
+      icon: IoGlobeOutline,
+      image: KromaStudioImg,
+      status: 'Production',
+      githubLink: 'https://github.com/JazeL2304/KROMASTUDIO',
+      demoLink: 'https://kromastudio-six.vercel.app/',
       isFigma: false,
     },
   ], []);
