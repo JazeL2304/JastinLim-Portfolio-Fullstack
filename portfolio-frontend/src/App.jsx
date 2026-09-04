@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
 import About from './components/About';
@@ -12,43 +12,61 @@ import LoadingAnimation from './components/LoadingAnimation';
 import CustomCursor from './components/CustomCursor';
 
 function App() {
-  const [loading, setLoading] = useState(true);
+  const [isExiting, setIsExiting] = useState(false);
+  const [isFinished, setIsFinished] = useState(false);
 
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setLoading(false);
-    }, 2000);
-    return () => clearTimeout(timer);
+  const handleLoadingComplete = useCallback(() => {
+    setIsExiting(true);
+    setTimeout(() => {
+      setIsFinished(true);
+    }, 850);
   }, []);
 
-  if (loading) {
-    return <LoadingAnimation />;
-  }
+  useEffect(() => {
+    if (!isFinished) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [isFinished]);
 
   return (
-    <div style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
+    <div style={{ fontFamily: "'Space Grotesk', sans-serif", position: 'relative' }}>
       <CustomCursor />
-      <Navbar />
-      <div id="home">
-        <Hero />
+      
+      {!isFinished && (
+        <LoadingAnimation
+          isExiting={isExiting}
+          onComplete={handleLoadingComplete}
+        />
+      )}
+
+      <div className={`app-main-content ${isExiting || isFinished ? 'loaded' : 'loading'}`}>
+        <Navbar />
+        <div id="home">
+          <Hero />
+        </div>
+        <MarqueeTicker />
+        <div id="about">
+          <About />
+        </div>
+        <div id="skills">
+          <Skills />
+        </div>
+        <div id="certificate">
+          <Certificate />
+        </div>
+        <div id="projects">
+          <Projects />
+        </div>
+        <div id="contact">
+          <Contact />
+        </div>
+        <Footer />
       </div>
-      <MarqueeTicker />
-      <div id="about">
-        <About />
-      </div>
-      <div id="skills">
-        <Skills />
-      </div>
-      <div id="certificate">
-        <Certificate />
-      </div>
-      <div id="projects">
-        <Projects />
-      </div>
-      <div id="contact">
-        <Contact />
-      </div>
-      <Footer />
     </div>
   );
 }
