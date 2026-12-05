@@ -8,6 +8,7 @@ import Certificate from './components/Certificate';
 import Contact from './components/Contact';
 import Footer from './components/Footer';
 import MarqueeTicker from './components/MarqueeTicker';
+import SectionBlocks from './components/SectionBlocks';
 import LoadingAnimation from './components/LoadingAnimation';
 import CustomCursor from './components/CustomCursor';
 import { useSmoothScroll } from './lib/motion';
@@ -59,11 +60,12 @@ function App() {
         <div id="skills">
           <Skills />
         </div>
-        <div id="certificate">
-          <Certificate />
-        </div>
+        <SectionBlocks />
         <div id="projects">
           <Projects />
+        </div>
+        <div id="certificate">
+          <Certificate />
         </div>
         <div id="contact">
           <Contact />
