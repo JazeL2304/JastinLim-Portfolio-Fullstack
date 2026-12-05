@@ -1,29 +1,53 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { IoLogoGithub } from 'react-icons/io5';
 import cvFile from '../assets/cv/Jastin Lim-resume.pdf';
+import { scrollToTarget } from '../lib/motion';
+
+const NAV_HEIGHT = 64;
+const GITHUB_URL = 'https://github.com/JazeL2304';
+
+const navItems = [
+  { id: 'about', label: 'About' },
+  { id: 'skills', label: 'Skills' },
+  { id: 'projects', label: 'Projects' },
+  { id: 'certificate', label: 'Certificates' },
+  { id: 'contact', label: 'Contact' },
+];
+
+const resumeBtn =
+  'inline-flex items-center justify-center bg-[#FF3300] text-black border-[3px] border-black ' +
+  'px-5 py-2 text-[12px] font-bold tracking-[0.08em] uppercase cursor-pointer ' +
+  'shadow-[4px_4px_0_#fff] transition-[transform,box-shadow] duration-150 ' +
+  'hover:translate-x-[3px] hover:translate-y-[3px] hover:shadow-[2px_2px_0_#fff] ' +
+  'motion-reduce:transition-none ' +
+  'focus-visible:outline-[3px] focus-visible:outline-offset-4 focus-visible:outline-[#FF3300]';
+
+const focusRing =
+  'focus-visible:outline-[3px] focus-visible:outline-offset-4 focus-visible:outline-[#FF3300]';
 
 function Navbar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [activeSection, setActiveSection] = useState('home');
-  const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
+  const [activeSection, setActiveSection] = useState('');
 
   useEffect(() => {
-    const handleResize = () => setIsMobile(window.innerWidth < 768);
-
+    const ids = ['home', ...navItems.map((item) => item.id)];
     const handleScroll = () => {
-      const sections = ['home', 'about', 'skills', 'certificate', 'projects', 'contact'];
-      const current = sections.find((section) => {
-        const element = document.getElementById(section);
-        if (element) {
-          const rect = element.getBoundingClientRect();
-          return rect.top <= 100 && rect.bottom >= 100;
-        }
-        return false;
+      const line = NAV_HEIGHT + 40;
+      const current = ids.find((id) => {
+        const el = document.getElementById(id);
+        if (!el) return false;
+        const rect = el.getBoundingClientRect();
+        return rect.top <= line && rect.bottom >= line;
       });
-      if (current) setActiveSection(current);
+      setActiveSection(current || '');
     };
 
-    window.addEventListener('scroll', handleScroll);
+    const handleResize = () => {
+      if (window.innerWidth >= 768) setIsMenuOpen(false);
+    };
+
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
     window.addEventListener('resize', handleResize);
     return () => {
       window.removeEventListener('scroll', handleScroll);
@@ -31,235 +55,144 @@ function Navbar() {
     };
   }, []);
 
-  const scrollToSection = (id) => {
-    const element = document.getElementById(id);
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
-      setIsMenuOpen(false);
-    }
-  };
+  useEffect(() => {
+    if (!isMenuOpen) return undefined;
+    const onKey = (e) => {
+      if (e.key === 'Escape') setIsMenuOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [isMenuOpen]);
+
+  const goTo = useCallback((id) => {
+    setIsMenuOpen(false);
+    scrollToTarget(`#${id}`, { offset: id === 'home' ? 0 : -NAV_HEIGHT });
+  }, []);
 
   const handleResumeClick = () => {
     window.open(cvFile, '_blank');
     setIsMenuOpen(false);
   };
 
-  const navItems = [
-    { id: 'home',    label: 'Work' },
-    { id: 'about',   label: 'About' },
-    { id: 'skills',  label: 'Skills' },
-    { id: 'contact', label: 'Contact' },
-  ];
-
   return (
-    <>
-      <nav
-        style={{
-          position: 'fixed',
-          top: 0,
-          left: 0,
-          right: 0,
-          zIndex: 1000,
-          background: '#000',
-        }}
-      >
-        <div
-          style={{
-            maxWidth: '1200px',
-            margin: '0 auto',
-            padding: '0 40px',
-            height: '64px',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-          }}
+    <nav
+      aria-label="Main"
+      className="fixed inset-x-0 top-0 z-[1000] bg-black border-b-[3px] border-black"
+      style={{ fontFamily: "'Space Grotesk', sans-serif" }}
+    >
+      <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between px-5 md:px-10">
+        {/* Logo */}
+        <button
+          type="button"
+          onClick={() => goTo('home')}
+          aria-label="Jastin Lim, back to top"
+          className={`cursor-pointer bg-transparent p-0 text-[28px] font-black leading-none tracking-[-0.04em] text-white ${focusRing}`}
         >
-          {/* Logo */}
-          <button
-            onClick={() => scrollToSection('home')}
-            style={{
-              background: 'none',
-              border: 'none',
-              cursor: 'pointer',
-              padding: 0,
-              fontFamily: "'Space Grotesk', sans-serif",
-              fontWeight: 900,
-              fontSize: '28px',
-              color: '#fff',
-              letterSpacing: '-0.03em',
-              lineHeight: 1,
-            }}
+          JL<span className="text-[#FF3300]">.</span>
+        </button>
+
+        {/* Desktop menu */}
+        <div className="hidden items-center gap-7 md:flex lg:gap-9">
+          <ul className="m-0 flex list-none items-center gap-6 p-0 lg:gap-8">
+            {navItems.map((item) => {
+              const active = activeSection === item.id;
+              return (
+                <li key={item.id}>
+                  <button
+                    type="button"
+                    onClick={() => goTo(item.id)}
+                    aria-current={active ? 'true' : undefined}
+                    className={`cursor-pointer bg-transparent px-0 py-1 text-[13px] font-bold uppercase tracking-[0.06em] transition-colors duration-150 motion-reduce:transition-none hover:text-[#FF3300] ${focusRing} ${
+                      active ? 'text-[#FF3300]' : 'text-white'
+                    }`}
+                  >
+                    {item.label}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+
+          <a
+            href={GITHUB_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="GitHub profile"
+            className={`flex items-center text-white transition-colors duration-150 motion-reduce:transition-none hover:text-[#FF3300] ${focusRing}`}
           >
-            JL<span style={{ color: '#FF3300' }}>.</span>
-          </button>
+            <IoLogoGithub size={22} />
+          </a>
 
-          {/* Desktop Nav Links */}
-          <div style={{ display: isMobile ? 'none' : 'flex', alignItems: 'center', gap: '32px' }}>
-            {navItems.map((item) => (
-              <button
-                key={item.id}
-                onClick={() => scrollToSection(item.id)}
-                style={{
-                  background: 'none',
-                  border: 'none',
-                  cursor: 'pointer',
-                  fontFamily: "'Space Grotesk', sans-serif",
-                  fontWeight: 500,
-                  fontSize: '13px',
-                  color: activeSection === item.id ? '#FF3300' : '#fff',
-                  letterSpacing: '0.02em',
-                  padding: '4px 0',
-                  transition: 'color 0.15s',
-                }}
-                onMouseEnter={(e) => { if (activeSection !== item.id) e.target.style.color = '#FF3300'; }}
-                onMouseLeave={(e) => { if (activeSection !== item.id) e.target.style.color = '#fff'; }}
-              >
-                {item.label}
-              </button>
-            ))}
-
-            {/* GitHub icon link */}
-            <a
-              href="https://github.com/JazeL2304"
-              target="_blank"
-              rel="noopener noreferrer"
-              style={{
-                display: 'flex', alignItems: 'center',
-                color: '#fff', transition: 'color 0.15s',
-              }}
-              onMouseEnter={(e) => e.currentTarget.style.color = '#FF3300'}
-              onMouseLeave={(e) => e.currentTarget.style.color = '#fff'}
-            >
-              <IoLogoGithub size={22} />
-            </a>
-
-            {/* Resume Button */}
-            <button
-              onClick={handleResumeClick}
-              style={{
-                background: '#FF3300',
-                color: '#fff',
-                border: '2px solid #FF3300',
-                padding: '8px 20px',
-                fontFamily: "'Space Grotesk', sans-serif",
-                fontWeight: 700,
-                fontSize: '12px',
-                letterSpacing: '0.05em',
-                cursor: 'pointer',
-                transition: 'all 0.15s',
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.background = '#fff';
-                e.currentTarget.style.color = '#FF3300';
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.background = '#FF3300';
-                e.currentTarget.style.color = '#fff';
-              }}
-            >
-              RESUME
-            </button>
-          </div>
-
-          {/* Mobile Hamburger */}
-          <button
-            onClick={() => setIsMenuOpen(!isMenuOpen)}
-            style={{
-              display: isMobile ? 'flex' : 'none',
-              background: 'none',
-              border: 'none',
-              cursor: 'pointer',
-              padding: '4px',
-              flexDirection: 'column',
-              gap: '5px',
-            }}
-          >
-            <span
-              style={{
-                display: 'block',
-                width: '24px',
-                height: '2px',
-                background: '#fff',
-                transition: 'all 0.2s',
-                transform: isMenuOpen ? 'rotate(45deg) translate(5px, 5px)' : 'none',
-              }}
-            />
-            <span
-              style={{
-                display: 'block',
-                width: '24px',
-                height: '2px',
-                background: '#fff',
-                transition: 'all 0.2s',
-                opacity: isMenuOpen ? 0 : 1,
-              }}
-            />
-            <span
-              style={{
-                display: 'block',
-                width: '24px',
-                height: '2px',
-                background: '#fff',
-                transition: 'all 0.2s',
-                transform: isMenuOpen ? 'rotate(-45deg) translate(5px, -5px)' : 'none',
-              }}
-            />
+          <button type="button" onClick={handleResumeClick} className={resumeBtn}>
+            Resume
           </button>
         </div>
 
-        {/* Mobile Menu */}
-        {isMenuOpen && (
-          <div
-            style={{
-              background: '#000',
-              borderTop: '1px solid #222',
-              padding: '16px 40px 24px',
-            }}
-          >
-            {navItems.map((item) => (
-              <button
-                key={item.id}
-                onClick={() => scrollToSection(item.id)}
-                style={{
-                  display: 'block',
-                  width: '100%',
-                  textAlign: 'left',
-                  background: 'none',
-                  border: 'none',
-                  cursor: 'pointer',
-                  fontFamily: "'Space Grotesk', sans-serif",
-                  fontWeight: 500,
-                  fontSize: '16px',
-                  color: activeSection === item.id ? '#FF3300' : '#fff',
-                  padding: '10px 0',
-                  borderBottom: '1px solid #222',
-                  letterSpacing: '0.02em',
-                }}
-              >
-                {item.label}
-              </button>
-            ))}
-            <button
-              onClick={handleResumeClick}
-              style={{
-                marginTop: '16px',
-                background: '#FF3300',
-                color: '#fff',
-                border: '2px solid #FF3300',
-                padding: '10px 24px',
-                fontFamily: "'Space Grotesk', sans-serif",
-                fontWeight: 700,
-                fontSize: '12px',
-                letterSpacing: '0.05em',
-                cursor: 'pointer',
-              }}
-            >
-              RESUME
+        {/* Mobile hamburger */}
+        <button
+          type="button"
+          onClick={() => setIsMenuOpen((open) => !open)}
+          aria-label={isMenuOpen ? 'Close menu' : 'Open menu'}
+          aria-expanded={isMenuOpen}
+          aria-controls="mobile-menu"
+          className={`flex h-10 w-10 cursor-pointer flex-col items-center justify-center gap-[5px] border-[3px] border-white bg-transparent md:hidden ${focusRing}`}
+        >
+          <span
+            className={`block h-[3px] w-5 bg-white transition-transform duration-200 motion-reduce:transition-none ${
+              isMenuOpen ? 'translate-y-[8px] rotate-45' : ''
+            }`}
+          />
+          <span
+            className={`block h-[3px] w-5 bg-white transition-opacity duration-200 motion-reduce:transition-none ${
+              isMenuOpen ? 'opacity-0' : ''
+            }`}
+          />
+          <span
+            className={`block h-[3px] w-5 bg-white transition-transform duration-200 motion-reduce:transition-none ${
+              isMenuOpen ? '-translate-y-[8px] -rotate-45' : ''
+            }`}
+          />
+        </button>
+      </div>
+
+      {/* Mobile menu */}
+      {isMenuOpen && (
+        <div id="mobile-menu" className="border-t-[3px] border-[#FF3300] bg-black px-5 pb-6 pt-2 md:hidden">
+          <ul className="m-0 list-none p-0">
+            {navItems.map((item) => {
+              const active = activeSection === item.id;
+              return (
+                <li key={item.id} className="border-b border-[#222]">
+                  <button
+                    type="button"
+                    onClick={() => goTo(item.id)}
+                    aria-current={active ? 'true' : undefined}
+                    className={`block w-full cursor-pointer bg-transparent py-3 text-left text-[22px] font-black uppercase tracking-[-0.02em] ${focusRing} ${
+                      active ? 'text-[#FF3300]' : 'text-white'
+                    }`}
+                  >
+                    {item.label}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+          <div className="mt-5 flex items-center gap-5">
+            <button type="button" onClick={handleResumeClick} className={resumeBtn}>
+              Resume
             </button>
+            <a
+              href={GITHUB_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`flex items-center gap-2 text-[13px] font-bold uppercase tracking-[0.06em] text-white ${focusRing}`}
+            >
+              <IoLogoGithub size={22} aria-hidden="true" /> GitHub
+            </a>
           </div>
-        )}
-      </nav>
-    </>
+        </div>
+      )}
+    </nav>
   );
 }
 

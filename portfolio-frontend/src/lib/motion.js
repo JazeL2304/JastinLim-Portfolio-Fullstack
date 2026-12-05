@@ -39,11 +39,14 @@ export function scrollToTarget(target, options = {}) {
     lenis.scrollTo(target, { offset: 0, ...options });
     return;
   }
+  const offset = options.offset || 0;
+  if (typeof target === 'number') {
+    window.scrollTo({ top: target + offset });
+    return;
+  }
   const el = typeof target === 'string' ? document.querySelector(target) : target;
-  if (typeof el === 'number') {
-    window.scrollTo({ top: el });
-  } else if (el) {
-    el.scrollIntoView({ block: 'start' });
+  if (el) {
+    window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY + offset });
   }
 }
 
