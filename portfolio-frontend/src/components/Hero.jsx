@@ -1,41 +1,27 @@
 import { useState } from 'react';
-import { 
+import {
   IoDownloadOutline,
   IoCheckmarkCircleOutline,
-  IoAlertCircleOutline
+  IoAlertCircleOutline,
+  IoArrowDownOutline,
 } from 'react-icons/io5';
-import myPhoto from '../assets/photo/FOTO_JASTIN_2.webp';
 import cvFile from '../assets/cv/Jastin Lim-resume.pdf';
+import HeroReveal from './HeroReveal';
+import { scrollToTarget } from '../lib/motion';
 
-// Tech icon assets
-import reactIcon from '../assets/photo/react.webp';
-import tailwindIcon from '../assets/photo/tailwind.webp';
-import phpIcon from '../assets/photo/php.webp';
-import laravelIcon from '../assets/photo/laravel.webp';
-import pythonIcon from '../assets/photo/python.webp';
-import mysqlIcon from '../assets/photo/mysql.webp';
-import javascriptIcon from '../assets/photo/javascript.webp';
-import kotlinIcon from '../assets/photo/kotlin.webp';
-import unityIcon from '../assets/photo/unity.webp';
-import figmaIcon from '../assets/photo/figma.webp';
+const NAV_HEIGHT = 64;
 
-// Scattered across the entire hero — positions in % of viewport
-// Left side: 5 icons, Right side: 5 icons, spread top-to-bottom
-const FLOATING_ICONS = [
-  // LEFT column (top to bottom)
-  { name: 'React',      icon: reactIcon,      top: '14%', left: '4%',   animName: 'floatA', delay: '0s'   },
-  { name: 'Python',     icon: pythonIcon,     top: '28%', left: '12%',  animName: 'floatE', delay: '0.5s' },
-  { name: 'Tailwind',   icon: tailwindIcon,   top: '45%', left: '5%',   animName: 'floatB', delay: '1.0s' },
-  { name: 'PHP',        icon: phpIcon,        top: '62%', left: '14%',  animName: 'floatC', delay: '0.3s' },
-  { name: 'Laravel',    icon: laravelIcon,    top: '78%', left: '6%',   animName: 'floatD', delay: '0.8s' },
+const giantWord =
+  'm-0 block font-black uppercase leading-[0.86] tracking-[-0.05em] select-none ' +
+  'text-[clamp(88px,17vw,250px)]';
 
-  // RIGHT column (top to bottom)
-  { name: 'MySQL',      icon: mysqlIcon,      top: '14%', left: '84%',  animName: 'floatF', delay: '0.6s' },
-  { name: 'JavaScript', icon: javascriptIcon, top: '28%', left: '88%',  animName: 'floatA', delay: '0.2s' },
-  { name: 'Figma',      icon: figmaIcon,      top: '45%', left: '82%',  animName: 'floatD', delay: '1.1s' },
-  { name: 'Kotlin',     icon: kotlinIcon,     top: '62%', left: '88%',  animName: 'floatB', delay: '0.4s' },
-  { name: 'Unity',      icon: unityIcon,      top: '78%', left: '83%',  animName: 'floatC', delay: '0.9s' },
-];
+const btnBase =
+  'inline-flex items-center justify-center gap-2 border-[3px] border-black px-6 py-3 ' +
+  'text-[13px] font-bold uppercase tracking-[0.06em] text-black cursor-pointer ' +
+  'transition-[transform,box-shadow] duration-150 motion-reduce:transition-none ' +
+  'hover:translate-x-[3px] hover:translate-y-[3px] ' +
+  'focus-visible:outline-[3px] focus-visible:outline-offset-4 focus-visible:outline-[#FF3300] ' +
+  'disabled:cursor-wait disabled:opacity-70';
 
 function Hero() {
   const [downloadStatus, setDownloadStatus] = useState('idle');
@@ -63,183 +49,79 @@ function Hero() {
     }
   };
 
-  const scrollToProjects = () => {
-    document.getElementById('projects')?.scrollIntoView({ behavior: 'smooth' });
-  };
+  const scrollToProjects = () => scrollToTarget('#projects', { offset: -NAV_HEIGHT });
 
   return (
-    <div
-      style={{
-        background: '#000',
-        minHeight: '100vh',
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: '100px 20px 60px',
-        textAlign: 'center',
-        position: 'relative',
-        overflow: 'hidden',
-      }}
+    <section
+      aria-labelledby="hero-title"
+      className="hero relative flex min-h-[100svh] flex-col overflow-hidden bg-black px-5 pb-10 pt-[84px] text-white md:px-10 lg:block lg:h-[100svh] lg:min-h-[680px] lg:p-0"
+      style={{ fontFamily: "'Space Grotesk', sans-serif" }}
     >
-      {/* ── Scattered floating circular icons (absolute, full page width) ── */}
-      {FLOATING_ICONS.map((tech) => (
-        <div
-        className="nb-circle"
-          key={tech.name}
-          title={tech.name}
-          style={{
-            position: 'absolute',
-            top: tech.top,
-            left: tech.left,
-            width: '60px',
-            height: '60px',
-            background: '#fff',
-            border: '2px solid #333',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            zIndex: 1,
-            animation: `${tech.animName} 3s ease-in-out ${tech.delay} infinite alternate`,
-            boxShadow: '0 4px 20px rgba(255,51,0,0.08)',
-            transition: 'box-shadow 0.2s, border-color 0.2s',
-            cursor: 'default',
-          }}
-          onMouseEnter={(e) => {
-            e.currentTarget.style.boxShadow = '0 0 0 3px #FF3300, 0 4px 24px rgba(255,51,0,0.3)';
-            e.currentTarget.style.borderColor = '#FF3300';
-          }}
-          onMouseLeave={(e) => {
-            e.currentTarget.style.boxShadow = '0 4px 20px rgba(255,51,0,0.08)';
-            e.currentTarget.style.borderColor = '#333';
-          }}
-        >
-          <img
-            src={tech.icon}
-            alt={tech.name}
-            style={{ width: '32px', height: '32px', objectFit: 'contain' }}
-          />
-        </div>
-      ))}
+      <h1 id="hero-title" className="sr-only">
+        Jastin Lim
+      </h1>
 
-      {/* ── Main content (z-index above icons) ── */}
-      <div style={{ position: 'relative', zIndex: 2 }}>
-        {/* Availability badge */}
-        <div
-          className="nb-tag"
-          style={{ marginBottom: '24px', fontSize: '11px', letterSpacing: '0.08em', display: 'inline-flex', alignItems: 'center', gap: '6px' }}
-        >
-          <span style={{ color: '#22c55e', fontSize: '10px' }}>●</span>
-          AVAILABLE FOR INTERNSHIP
-        </div>
+      {/* JASTIN: top left */}
+      <p aria-hidden="true" className={`${giantWord} relative z-0 text-white lg:absolute lg:left-10 lg:top-[92px]`}>
+        Jastin
+      </p>
 
-        {/* Heading */}
-        <h1
-          style={{
-            fontFamily: "'Space Grotesk', sans-serif",
-            fontWeight: 900,
-            fontSize: 'clamp(56px, 10vw, 96px)',
-            letterSpacing: '-0.04em',
-            color: '#fff',
-            lineHeight: 0.95,
-            margin: 0,
-            marginBottom: '32px',
-          }}
-        >
-          JASTIN
-          <br />
-          <span style={{ color: '#FF3300' }}>LIM.</span>
-        </h1>
-
-        {/* Photo with zoom-in entrance & glowing effect */}
-        <div style={{ marginBottom: '32px', position: 'relative', display: 'inline-block' }}>
-          <div
-            style={{
-              position: 'absolute',
-              top: '50%',
-              left: '50%',
-              transform: 'translate(-50%, -50%)',
-              width: '280px',
-              height: '280px',
-              background: 'radial-gradient(circle, rgba(255, 51, 0, 0.35) 0%, rgba(255, 51, 0, 0) 70%)',
-              pointerEvents: 'none',
-              zIndex: 0,
-            }}
-          />
-          <img
-            className="hero-photo-animated"
-            src={myPhoto}
-            alt="Jastin Lim"
-            loading="eager"
-            decoding="async"
-            style={{
-              width: '280px',
-              objectFit: 'contain',
-              display: 'block',
-              margin: '0 auto',
-              position: 'relative',
-              zIndex: 1,
-              cursor: 'pointer',
-            }}
-          />
-        </div>
-
-        {/* Description */}
-        <p
-          style={{
-            color: '#888',
-            fontSize: '14px',
-            maxWidth: '400px',
-            margin: '0 auto 32px',
-            lineHeight: 1.7,
-            fontFamily: "'Space Grotesk', sans-serif",
-          }}
-        >
+      {/* Status + intro: under the name on small screens, top right on desktop */}
+      <div className="relative z-20 mt-4 flex flex-col items-start gap-3 lg:absolute lg:right-10 lg:top-[104px] lg:mt-0 lg:max-w-[240px] lg:items-end lg:text-right">
+        <span className="inline-flex items-center gap-2 border-[3px] border-black bg-white px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.1em] text-black shadow-[4px_4px_0_#FF3300]">
+          <span className="nb-circle inline-block h-2 w-2 bg-[#22c55e]" aria-hidden="true" />
+          Open to work
+        </span>
+        <p className="m-0 max-w-[300px] text-[14px] leading-relaxed text-[#888]">
           Computer Science Student based in Tangerang, Indonesia.
-          Crafting interfaces with structural integrity and raw aesthetics.
         </p>
-
-        {/* CTA Buttons */}
-        <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', justifyContent: 'center' }}>
-          <button
-            className="nb-btn nb-shadow"
-            onClick={handleDownloadCV}
-            disabled={downloadStatus === 'downloading'}
-            style={{
-              opacity: downloadStatus === 'downloading' ? 0.7 : 1,
-              cursor: downloadStatus === 'downloading' ? 'wait' : 'pointer',
-            }}
-          >
-            {downloadStatus === 'downloading' && (
-              <>
-                <div
-                  style={{
-                    width: '14px', height: '14px',
-                    border: '2px solid #fff', borderTopColor: '#FF3300',
-                    borderRadius: '50%', animation: 'spin 0.6s linear infinite',
-                  }}
-                />
-                DOWNLOADING...
-              </>
-            )}
-            {downloadStatus === 'success' && (<><IoCheckmarkCircleOutline size={16} />DOWNLOADED!</>)}
-            {downloadStatus === 'error' && (<><IoAlertCircleOutline size={16} />FILE NOT FOUND</>)}
-            {downloadStatus === 'idle' && (<><IoDownloadOutline size={16} />DOWNLOAD CV</>)}
-          </button>
-
-          <button
-            className="nb-btn nb-btn-outline nb-border"
-            onClick={scrollToProjects}
-          >
-            VIEW PROJECTS
-          </button>
-        </div>
       </div>
 
-      <style>{`
-        @keyframes spin { to { transform: rotate(360deg); } }
-      `}</style>
-    </div>
+      {/* Photo: centered, in front of the name */}
+      <div className="relative z-10 flex flex-1 items-end justify-center pt-2 lg:absolute lg:bottom-0 lg:left-1/2 lg:block lg:-translate-x-1/2 lg:pt-0">
+        <HeroReveal style={{ height: 'min(50svh, 110vw)' }} className="lg:h-[min(86svh,920px)]!" />
+      </div>
+
+      {/* LIM.: bottom right, behind the photo */}
+      <p
+        aria-hidden="true"
+        className={`${giantWord} relative z-0 -mt-[0.5em] text-right text-[#FF3300] lg:absolute lg:bottom-8 lg:right-10 lg:mt-0`}
+      >
+        Lim.
+      </p>
+
+      {/* Actions: under everything on small screens, bottom left on desktop */}
+      <div className="relative z-20 mt-6 flex flex-wrap gap-4 lg:absolute lg:bottom-10 lg:left-10 lg:mt-0">
+        <button
+          type="button"
+          onClick={scrollToProjects}
+          className={`${btnBase} bg-[#FF3300] shadow-[5px_5px_0_#fff] hover:shadow-[2px_2px_0_#fff]`}
+        >
+          View projects <IoArrowDownOutline size={16} aria-hidden="true" />
+        </button>
+
+        <button
+          type="button"
+          onClick={handleDownloadCV}
+          disabled={downloadStatus === 'downloading'}
+          aria-live="polite"
+          className={`${btnBase} bg-white shadow-[6px_6px_0_#FF3300] hover:shadow-[2px_2px_0_#FF3300]`}
+        >
+          {downloadStatus === 'downloading' && (
+            <>
+              <span
+                aria-hidden="true"
+                className="nb-circle inline-block h-[14px] w-[14px] animate-spin border-2 border-black border-t-[#FF3300] motion-reduce:animate-none"
+              />
+              Downloading...
+            </>
+          )}
+          {downloadStatus === 'success' && (<><IoCheckmarkCircleOutline size={16} aria-hidden="true" />Downloaded!</>)}
+          {downloadStatus === 'error' && (<><IoAlertCircleOutline size={16} aria-hidden="true" />File not found</>)}
+          {downloadStatus === 'idle' && (<><IoDownloadOutline size={16} aria-hidden="true" />Download CV</>)}
+        </button>
+      </div>
+    </section>
   );
 }
 
