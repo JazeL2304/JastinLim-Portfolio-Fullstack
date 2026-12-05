@@ -1,17 +1,18 @@
-import { useState } from 'react';
-import Lanyard from './Lanyard';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import {
   IoMailOutline,
   IoLocationOutline,
   IoLogoGithub,
   IoLogoLinkedin,
-  IoLogoInstagram,
   IoSendOutline,
   IoCheckmarkCircleOutline,
   IoCloseCircleOutline,
   IoCloseOutline,
 } from 'react-icons/io5';
 import myPhoto from '../assets/photo/FOTO_JASTIN_1.webp';
+import { useReducedMotion } from '../lib/motion';
+
+const Lanyard = lazy(() => import('./Lanyard'));
 
 // ─── Result Modal ──────────────────────────────────────────────────
 function ResultModal({ type, message, onClose }) {
@@ -75,21 +76,51 @@ function ResultModal({ type, message, onClose }) {
   );
 }
 
+// Mounts children only once the placeholder is near the viewport, so three.js and the lanyard load late.
+function WhenNear({ children, fallback, margin = '600px' }) {
+  const ref = useRef(null);
+  const [near, setNear] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || near) return undefined;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setNear(true);
+          io.disconnect();
+        }
+      },
+      { rootMargin: margin },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [near, margin]);
+
+  return (
+    <div ref={ref} className="h-full w-full">
+      {near ? <Suspense fallback={fallback}>{children}</Suspense> : fallback}
+    </div>
+  );
+}
+
+const field =
+  'block w-full border-[3px] border-[#333] bg-[#111] px-4 py-3 text-[15px] text-white placeholder:text-[#666] ' +
+  'outline-none transition-colors duration-150 focus:border-[#FF3300] motion-reduce:transition-none disabled:opacity-60';
+const fieldLabel = 'mb-2 block text-[11px] font-bold uppercase tracking-[0.12em] text-[#888]';
+
 // ─── Main Component ────────────────────────────────────────────────
 function Contact() {
+  const reduced = useReducedMotion();
   const [formData, setFormData] = useState({ name: '', email: '', message: '' });
   const [loading, setLoading] = useState(false);
   const [modal, setModal] = useState(null); // { type: 'success'|'error', message: '' }
 
-  const socialLinks = [
-    { label: 'LINKEDIN',  link: 'https://www.linkedin.com/in/jastin-lim-30a20228a/', Icon: IoLogoLinkedin },
-    { label: 'GITHUB',    link: 'https://github.com/JazeL2304',                       Icon: IoLogoGithub   },
-    { label: 'INSTAGRAM', link: 'https://www.instagram.com/jast.lim/',               Icon: IoLogoInstagram },
-  ];
-
   const contactItems = [
-    { Icon: IoMailOutline,     value: 'jastinlim2304@gmail.com',  link: 'https://mail.google.com/mail/?view=cm&fs=1&to=jastinlim2304@gmail.com' },
-    { Icon: IoLocationOutline, value: 'Tangerang, Indonesia',      link: 'https://www.google.com/maps/place/Tangerang,+Banten,+Indonesia' },
+    { label: 'Email', Icon: IoMailOutline, value: 'jastinlim2304@gmail.com', link: 'https://mail.google.com/mail/?view=cm&fs=1&to=jastinlim2304@gmail.com' },
+    { label: 'Location', Icon: IoLocationOutline, value: 'Tangerang, Indonesia', link: 'https://www.google.com/maps/place/Tangerang,+Banten,+Indonesia' },
+    { label: 'LinkedIn', Icon: IoLogoLinkedin, value: 'Jastin Lim', link: 'https://www.linkedin.com/in/jastin-lim-30a20228a/' },
+    { label: 'GitHub', Icon: IoLogoGithub, value: '@JazeL2304', link: 'https://github.com/JazeL2304' },
   ];
 
   const handleChange = (e) => setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -124,291 +155,148 @@ function Contact() {
     }
   };
 
-  // Input style
-  const inputStyle = {
-    width: '100%',
-    background: '#111',
-    border: '2px solid #333',
-    color: '#fff',
-    padding: '12px 16px',
-    fontFamily: "'Space Grotesk', sans-serif",
-    fontSize: '14px',
-    outline: 'none',
-    transition: 'border-color 0.15s',
-    boxSizing: 'border-box',
-  };
+  const lanyardFallback = (
+    <div className="flex h-full w-full items-center justify-center">
+      <img
+        src={myPhoto}
+        alt=""
+        className="block w-[62%] max-w-[260px] border-[3px] border-white object-cover shadow-[6px_6px_0_#FF3300] [aspect-ratio:3/4]"
+      />
+    </div>
+  );
 
   return (
-    <div style={{ background: '#000', padding: '100px 40px', overflow: 'hidden' }}>
-      <ResultModal
-        type={modal?.type}
-        message={modal?.message}
-        onClose={() => setModal(null)}
-      />
+    <section
+      aria-labelledby="contact-title"
+      className="bg-black px-5 py-24 text-white md:px-10 md:py-32"
+      style={{ fontFamily: "'Space Grotesk', sans-serif" }}
+    >
+      <ResultModal type={modal?.type} message={modal?.message} onClose={() => setModal(null)} />
 
-      <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
-
-        {/* ── TOP SECTION: Info + Lanyard ── */}
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
-            gap: '60px',
-            alignItems: 'center',
-            marginBottom: '80px',
-          }}
+      <div className="mx-auto max-w-[1200px]">
+        <p className="m-0 mb-6 text-[11px] font-bold uppercase tracking-[0.15em] text-white">/ Contact</p>
+        <h2
+          id="contact-title"
+          className="m-0 mb-16 text-[clamp(64px,11vw,168px)] font-black leading-[0.86] tracking-[-0.05em] text-white"
         >
-          {/* LEFT: Contact info */}
+          Let&apos;s build <span className="text-[#FF3300]">something.</span>
+        </h2>
+
+        <div className="grid items-start gap-14 lg:grid-cols-[minmax(0,1fr)_420px]">
           <div>
-            <div className="section-label" style={{ marginBottom: '16px' }}>/ CONTACT</div>
-            <h2
-              style={{
-                fontFamily: "'Space Grotesk', sans-serif",
-                fontWeight: 900,
-                fontSize: 'clamp(40px, 7vw, 64px)',
-                color: '#fff',
-                letterSpacing: '-0.04em',
-                lineHeight: 0.95,
-                margin: 0,
-                marginBottom: '24px',
-              }}
-            >
-              LET&apos;S <span style={{ color: '#FF3300' }}>TALK.</span>
-            </h2>
-            <p style={{
-              fontSize: '14px', color: '#888', maxWidth: '360px',
-              marginBottom: '32px', lineHeight: 1.7,
-              fontFamily: "'Space Grotesk', sans-serif",
-            }}>
+            <p className="m-0 mb-10 max-w-[460px] text-[16px] leading-relaxed text-[#888]">
               Open to internship opportunities, collaborations, or just a conversation about design and code.
             </p>
 
-            {/* Contact items */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', marginBottom: '32px' }}>
-              {contactItems.map((item, i) => (
-                <a
-                  key={i}
-                  href={item.link}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  style={{ display: 'flex', alignItems: 'center', gap: '12px', textDecoration: 'none' }}
-                  onMouseEnter={(e) => e.currentTarget.style.opacity = '0.7'}
-                  onMouseLeave={(e) => e.currentTarget.style.opacity = '1'}
-                >
-                  <item.Icon style={{ color: '#FF3300', width: '16px', height: '16px', flexShrink: 0 }} />
-                  <span style={{ color: '#fff', fontSize: '13px', fontWeight: 500, fontFamily: "'Space Grotesk', sans-serif" }}>
-                    {item.value}
-                  </span>
-                </a>
-              ))}
-            </div>
+            <ul className="m-0 mb-14 grid list-none gap-4 p-0 sm:grid-cols-2">
+              {contactItems.map(({ label, value, link, ...item }) => {
+                const Icon = item.Icon;
+                return (
+                  <li key={label}>
+                    <a
+                      href={link}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center gap-4 border-[3px] border-white bg-[#111] p-4 text-white no-underline shadow-[5px_5px_0_#FF3300] transition-[transform,box-shadow] duration-150 hover:translate-x-[3px] hover:translate-y-[3px] hover:shadow-[2px_2px_0_#FF3300] motion-reduce:transition-none"
+                    >
+                      <Icon size={22} className="shrink-0 text-[#FF3300]" aria-hidden="true" />
+                      <span className="min-w-0">
+                        <span className="block text-[11px] font-bold uppercase tracking-[0.12em] text-[#888]">{label}</span>
+                        <span className="block truncate text-[14px] font-bold">{value}</span>
+                      </span>
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
 
-            {/* Social links */}
-            <div style={{ display: 'flex', gap: '20px', flexWrap: 'wrap' }}>
-              {socialLinks.map((social) => (
-                <a
-                  key={social.label}
-                  href={social.link}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  style={{
-                    display: 'flex', alignItems: 'center', gap: '6px',
-                    color: '#fff', textDecoration: 'none', fontSize: '12px',
-                    fontWeight: 700, fontFamily: "'Space Grotesk', sans-serif",
-                    letterSpacing: '0.05em', transition: 'color 0.15s',
-                  }}
-                  onMouseEnter={(e) => e.currentTarget.style.color = '#FF3300'}
-                  onMouseLeave={(e) => e.currentTarget.style.color = '#fff'}
-                >
-                  <social.Icon size={14} />
-                  {social.label}
-                </a>
-              ))}
-            </div>
-          </div>
+            <form onSubmit={sendEmail} className="border-[3px] border-white bg-[#0a0a0a] p-6 shadow-[8px_8px_0_#FF3300] md:p-10">
+              <p className="m-0 mb-2 text-[11px] font-bold uppercase tracking-[0.15em] text-white">/ Send a message</p>
+              <h3 className="m-0 mb-8 text-[clamp(24px,3vw,32px)] font-black tracking-[-0.03em]">Start a conversation.</h3>
 
-          {/* RIGHT: 3D Lanyard — bigger container */}
-          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-            <div
-              style={{
-                width: '100%',
-                maxWidth: '500px',
-                height: '650px',
-                background: 'transparent',
-                position: 'relative',
-              }}
-            >
-              <Lanyard
-                name="Jastin Lim"
-                role="CS Student | Web Developer"
-                location="Tangerang, Indonesia"
-                status="Student"
-                focus="Full-Stack Dev"
-                photo={myPhoto}
-                isDark={true}
-                cardBg="bg-gray-800"
-                textColor="text-white"
-                textMuted="text-gray-400"
-                neumorph="shadow-[8px_8px_16px_#0a0a0a,-8px_-8px_16px_#2a2a2a]"
-                neumorphInset="shadow-[inset_8px_8px_16px_#0a0a0a,inset_-8px_-8px_16px_#2a2a2a]"
-                position={[0, 0, 20]} 
-                fov={22}
-              />
-            </div>
-            <p style={{
-              textAlign: 'center', fontSize: '11px', color: '#444',
-              marginTop: '16px', fontFamily: "'Space Grotesk', sans-serif",
-              letterSpacing: '0.05em',
-            }}>
-              / drag to interact
-            </p>
-          </div>
-        </div>
-
-        {/* ── BOTTOM SECTION: Contact Form ── */}
-        <div
-          style={{
-            border: '3px solid #222',
-            boxShadow: '5px 5px 0 #FF3300',
-            padding: '48px',
-            background: '#0a0a0a',
-          }}
-        >
-          <div style={{ marginBottom: '32px' }}>
-            <div className="section-label" style={{ marginBottom: '8px' }}>/ SEND A MESSAGE</div>
-            <h3 style={{
-              fontFamily: "'Space Grotesk', sans-serif",
-              fontWeight: 900, fontSize: '32px',
-              color: '#fff', margin: 0, letterSpacing: '-0.02em',
-            }}>
-              START A CONVERSATION.
-            </h3>
-          </div>
-
-          <form onSubmit={sendEmail}>
-            {/* Row: Name + Email */}
-            <div style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))',
-              gap: '16px',
-              marginBottom: '16px',
-            }}>
-              <div>
-                <label style={{
-                  display: 'block', fontSize: '11px', fontWeight: 700,
-                  color: '#555', letterSpacing: '0.08em',
-                  fontFamily: "'Space Grotesk', sans-serif", marginBottom: '6px',
-                }}>
-                  FULL NAME *
+              <div className="mb-4 grid gap-4 sm:grid-cols-2">
+                <label>
+                  <span className={fieldLabel}>Full name *</span>
+                  <input type="text" name="name" value={formData.name} onChange={handleChange} required disabled={loading} placeholder="Your name" autoComplete="name" className={field} />
                 </label>
-                <input
-                  type="text"
-                  name="name"
-                  value={formData.name}
+                <label>
+                  <span className={fieldLabel}>Email address *</span>
+                  <input type="email" name="email" value={formData.email} onChange={handleChange} required disabled={loading} placeholder="your@email.com" autoComplete="email" className={field} />
+                </label>
+              </div>
+              <label className="mb-6 block">
+                <span className={fieldLabel}>Message *</span>
+                <textarea
+                  name="message"
+                  value={formData.message}
                   onChange={handleChange}
                   required
                   disabled={loading}
-                  placeholder="Your name"
-                  style={inputStyle}
-                  onFocus={(e) => e.target.style.borderColor = '#FF3300'}
-                  onBlur={(e) => e.target.style.borderColor = '#333'}
+                  rows={5}
+                  placeholder="Describe your project or just say hi..."
+                  className={`${field} min-h-[120px] resize-y`}
                 />
-              </div>
-              <div>
-                <label style={{
-                  display: 'block', fontSize: '11px', fontWeight: 700,
-                  color: '#555', letterSpacing: '0.08em',
-                  fontFamily: "'Space Grotesk', sans-serif", marginBottom: '6px',
-                }}>
-                  EMAIL ADDRESS *
-                </label>
-                <input
-                  type="email"
-                  name="email"
-                  value={formData.email}
-                  onChange={handleChange}
-                  required
-                  disabled={loading}
-                  placeholder="your@email.com"
-                  style={inputStyle}
-                  onFocus={(e) => e.target.style.borderColor = '#FF3300'}
-                  onBlur={(e) => e.target.style.borderColor = '#333'}
-                />
-              </div>
-            </div>
-
-            {/* Message */}
-            <div style={{ marginBottom: '24px' }}>
-              <label style={{
-                display: 'block', fontSize: '11px', fontWeight: 700,
-                color: '#555', letterSpacing: '0.08em',
-                fontFamily: "'Space Grotesk', sans-serif", marginBottom: '6px',
-              }}>
-                MESSAGE *
               </label>
-              <textarea
-                name="message"
-                value={formData.message}
-                onChange={handleChange}
-                required
-                disabled={loading}
-                rows={5}
-                placeholder="Describe your project or just say hi..."
-                style={{ ...inputStyle, resize: 'vertical', minHeight: '120px' }}
-                onFocus={(e) => e.target.style.borderColor = '#FF3300'}
-                onBlur={(e) => e.target.style.borderColor = '#333'}
-              />
-            </div>
 
-            {/* Submit */}
-            <button
-              type="submit"
-              disabled={loading}
-              style={{
-                background: loading ? '#333' : '#FF3300',
-                color: '#fff',
-                border: `3px solid ${loading ? '#333' : '#FF3300'}`,
-                padding: '16px 40px',
-                fontFamily: "'Space Grotesk', sans-serif",
-                fontWeight: 700,
-                fontSize: '13px',
-                letterSpacing: '0.05em',
-                cursor: loading ? 'not-allowed' : 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '8px',
-                transition: 'all 0.15s',
-              }}
-              onMouseEnter={(e) => { if (!loading) { e.currentTarget.style.background = '#fff'; e.currentTarget.style.color = '#FF3300'; e.currentTarget.style.borderColor = '#FF3300'; } }}
-              onMouseLeave={(e) => { if (!loading) { e.currentTarget.style.background = '#FF3300'; e.currentTarget.style.color = '#fff'; e.currentTarget.style.borderColor = '#FF3300'; } }}
-            >
-              {loading ? (
-                <>
-                  <div style={{
-                    width: '14px', height: '14px', border: '2px solid #fff',
-                    borderTopColor: 'transparent', animation: 'spin 0.6s linear infinite',
-                  }} />
-                  SENDING...
-                </>
+              <button
+                type="submit"
+                disabled={loading}
+                className="inline-flex cursor-pointer items-center gap-2 border-[3px] border-black bg-[#FF3300] px-8 py-4 text-[13px] font-bold uppercase tracking-[0.06em] text-black shadow-[5px_5px_0_#fff] transition-[transform,box-shadow] duration-150 hover:translate-x-[3px] hover:translate-y-[3px] hover:shadow-[2px_2px_0_#fff] disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:transition-none"
+              >
+                {loading ? (
+                  <>
+                    <span aria-hidden="true" className="nb-circle inline-block h-[14px] w-[14px] animate-spin border-2 border-black border-t-transparent motion-reduce:animate-none" />
+                    Sending...
+                  </>
+                ) : (
+                  <>
+                    <IoSendOutline size={14} aria-hidden="true" />
+                    Send message
+                  </>
+                )}
+              </button>
+            </form>
+          </div>
+
+          <div className="flex flex-col items-center">
+            <div className="relative h-[520px] w-full max-w-[420px] lg:h-[650px]">
+              {reduced ? (
+                lanyardFallback
               ) : (
-                <>
-                  <IoSendOutline size={14} />
-                  SEND MESSAGE
-                </>
+                <WhenNear fallback={lanyardFallback}>
+                  <Lanyard
+                    name="Jastin Lim"
+                    role="CS Student | Web Developer"
+                    location="Tangerang, Indonesia"
+                    status="Student"
+                    focus="Full-Stack Dev"
+                    photo={myPhoto}
+                    isDark={true}
+                    cardBg="bg-gray-800"
+                    textColor="text-white"
+                    textMuted="text-gray-400"
+                    neumorph="shadow-[8px_8px_16px_#0a0a0a,-8px_-8px_16px_#2a2a2a]"
+                    neumorphInset="shadow-[inset_8px_8px_16px_#0a0a0a,inset_-8px_-8px_16px_#2a2a2a]"
+                    position={[0, 0, 20]}
+                    fov={22}
+                  />
+                </WhenNear>
               )}
-            </button>
-          </form>
+            </div>
+            {!reduced && (
+              <p className="m-0 mt-4 text-[11px] font-bold uppercase tracking-[0.12em] text-[#888]">/ drag to interact</p>
+            )}
+          </div>
         </div>
       </div>
 
       <style>{`
-        @keyframes spin { to { transform: rotate(360deg); } }
         input:-webkit-autofill, textarea:-webkit-autofill {
           -webkit-box-shadow: 0 0 0 1000px #111 inset !important;
           -webkit-text-fill-color: #fff !important;
         }
       `}</style>
-    </div>
+    </section>
   );
 }
 
