@@ -222,6 +222,9 @@ const ProjectDetailModal = memo(function ProjectDetailModal({ project, onClose, 
   );
 });
 
+// Item width for a centred flex-wrap row: 1 column on phones, 2 from 640px, 3 from 1024px (gap 2rem).
+const CENTERED_ITEM = 'w-full sm:w-[calc((100%-2rem)/2)] lg:w-[calc((100%-4rem)/3)]';
+
 // One album per category that has projects, in this order.
 const CATEGORY_ORDER = ['Web App', 'Mobile App', 'Design', 'Game', 'Data Analytics'];
 const ALBUMS = CATEGORY_ORDER.map((category) => ({
@@ -338,10 +341,11 @@ function Projects() {
           </p>
         </div>
 
-        <div className="grid gap-10 pt-6 sm:grid-cols-2 lg:grid-cols-3 md:gap-8">
+        {/* Fixed-width items in a centred wrap, so a short last row sits in the middle. */}
+        <div className="flex flex-wrap justify-center gap-10 pt-6 sm:gap-8">
           {ALBUMS.map((a) => (
+            <div key={a.category} className={CENTERED_ITEM}>
             <StackFolder
-              key={a.category}
               tab={`${a.items.length} ${a.items.length === 1 ? 'project' : 'projects'}`}
               images={a.items.filter((p) => p.image).slice(0, 3).map((p) => ({ src: p.image }))}
               open={openCategory === a.category}
@@ -351,6 +355,7 @@ function Projects() {
             >
               <span className="text-[clamp(30px,3.6vw,44px)] font-black leading-[0.9] tracking-[-0.04em]">{a.category}</span>
             </StackFolder>
+            </div>
           ))}
         </div>
 
