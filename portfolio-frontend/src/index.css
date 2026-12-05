@@ -130,24 +130,12 @@ canvas {
 }
 
 /* ============================================ */
-/* PROJECTS CAROUSEL TRACK                      */
-/* ============================================ */
-
-.projects-track {
-  display: flex;
-  gap: 24px;
-  transition: transform 0.55s cubic-bezier(0.25, 1, 0.4, 1);
-  will-change: transform;
-}
-
-/* ============================================ */
 /* REDUCED MOTION                               */
 /* ============================================ */
 
 @media (prefers-reduced-motion: reduce) {
   .nb-btn,
-  .app-main-content,
-  .projects-track {
+  .app-main-content {
     transition: none !important;
   }
 }

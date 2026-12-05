@@ -1,6 +1,6 @@
-import { useState, useMemo, useCallback, memo, useEffect } from 'react';
-import { IoChevronBackOutline, IoChevronForwardOutline } from 'react-icons/io5';
-import FolderCard from './FolderCard';
+import { useState, useMemo, useCallback, memo } from 'react';
+import StackFolder from './StackFolder';
+import RevealPanel from './RevealPanel';
 import {
   IoLogoGithub,
   IoOpenOutline,
@@ -239,74 +239,59 @@ const ProjectDetailModal = memo(function ProjectDetailModal({ project, onClose, 
   );
 });
 
+// One album per category that has projects, in this order.
+const CATEGORY_ORDER = ['Web App', 'Mobile App', 'Design', 'Game', 'Data Analytics'];
+const ALBUMS = CATEGORY_ORDER.map((category) => ({
+  category,
+  items: PROJECTS.filter((p) => p.category === category),
+})).filter((a) => a.items.length > 0);
+
+const ProjectCard = memo(function ProjectCard({ project, onOpen }) {
+  return (
+    <button
+      type="button"
+      data-reveal-item
+      onClick={() => onOpen(project.id)}
+      aria-label={`${project.title}, view details`}
+      className="group flex h-full w-full cursor-pointer flex-col border-[3px] border-black bg-white p-0 text-left shadow-[5px_5px_0_#000] transition-[transform,box-shadow] duration-150 hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[3px_3px_0_#000] active:translate-x-[3px] active:translate-y-[3px] active:shadow-[2px_2px_0_#000] motion-reduce:transition-none focus-visible:outline-[3px] focus-visible:outline-offset-4 focus-visible:outline-black"
+    >
+      <span className="block aspect-[16/10] w-full overflow-hidden border-b-[3px] border-black bg-[#111]">
+        {project.image ? (
+          <img src={project.image} alt="" loading="lazy" decoding="async" draggable="false" className="block h-full w-full object-cover object-top" />
+        ) : (
+          <span className="flex h-full items-center justify-center">
+            <project.icon size={48} color="#FF3300" />
+          </span>
+        )}
+      </span>
+      <span className="flex flex-1 flex-col p-4">
+        <span className="mb-2 flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.12em] text-[#555]">
+          <span className={`nb-circle inline-block h-2 w-2 ${project.status === 'Production' ? 'bg-[#22c55e]' : 'bg-[#555]'}`} aria-hidden="true" />
+          {project.status}
+        </span>
+        <span className="mb-3 line-clamp-2 text-[17px] font-black leading-tight tracking-[-0.02em] text-black">{project.title}</span>
+        <span className="mt-auto flex flex-wrap gap-1.5">
+          {project.techStack.map((tech) => (
+            <span key={tech} className="border-2 border-black px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.06em] text-black">
+              {tech}
+            </span>
+          ))}
+        </span>
+      </span>
+    </button>
+  );
+});
+
 function Projects() {
-  const [selectedFilter, setSelectedFilter] = useState('All');
   const [showModal, setShowModal] = useState(false);
   const [modalMessage, setModalMessage] = useState('');
-  const [startIdx, setStartIdx] = useState(0);
   const [selectedProjectId, setSelectedProjectId] = useState(null);
-  const [visibleItems, setVisibleItems] = useState(3);
-  const [isPaused, setIsPaused] = useState(false);
-
-  useEffect(() => {
-    const handleResize = () => {
-      if (window.innerWidth < 768) {
-        setVisibleItems(1);
-      } else if (window.innerWidth < 1024) {
-        setVisibleItems(2);
-      } else {
-        setVisibleItems(3);
-      }
-    };
-    handleResize();
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
-  }, []);
-
-  const projects = PROJECTS;
+  const [openCategory, setOpenCategory] = useState(null);
 
   const selectedProject = useMemo(
-    () => projects.find((p) => p.id === selectedProjectId) || null,
-    [projects, selectedProjectId]
+    () => PROJECTS.find((p) => p.id === selectedProjectId) || null,
+    [selectedProjectId],
   );
-
-  const filters = ['All', 'Web App', 'Mobile App', 'Design', 'Game', 'Data Analytics'];
-
-  const filteredProjects = useMemo(() =>
-    selectedFilter === 'All' ? projects : projects.filter((p) => p.category === selectedFilter),
-    [selectedFilter, projects]
-  );
-
-  // Reset carousel when filter changes
-  const handleFilterChange = (filter) => {
-    setSelectedFilter(filter);
-    setStartIdx(0);
-  };
-
-  const maxStart = Math.max(0, filteredProjects.length - visibleItems);
-
-  useEffect(() => {
-    if (isPaused) return;
-    const timer = setInterval(() => {
-      setStartIdx((prev) => (prev >= maxStart ? 0 : prev + 1));
-    }, 7000);
-    return () => clearInterval(timer);
-  }, [maxStart, isPaused]);
-
-  // Preload all project images into browser memory to eliminate delay
-  useEffect(() => {
-    projects.forEach((p) => {
-      if (p.image) {
-        const img = new Image();
-        img.src = p.image;
-      }
-    });
-  }, [projects]);
-
-  const canPrev = startIdx > 0;
-  const canNext = startIdx < maxStart;
-  const goPrev = () => setStartIdx((i) => Math.max(0, i - 1));
-  const goNext = () => setStartIdx((i) => Math.min(maxStart, i + 1));
 
   const handleLinkClick = useCallback((link, type) => {
     if (!link || link.trim() === '') {
@@ -318,11 +303,31 @@ function Projects() {
     }
   }, []);
 
-  const navBtn =
-    'flex h-11 w-11 items-center justify-center border-[3px] border-black bg-black text-white shadow-[3px_3px_0_#000] ' +
-    'transition-[transform,box-shadow,background-color] duration-150 motion-reduce:transition-none ' +
-    'enabled:cursor-pointer enabled:hover:bg-[#FF3300] enabled:hover:text-black enabled:hover:translate-x-[2px] enabled:hover:translate-y-[2px] enabled:hover:shadow-[1px_1px_0_#000] ' +
-    'disabled:cursor-not-allowed disabled:border-[#bbb] disabled:bg-[#ddd] disabled:text-[#888] disabled:shadow-none';
+  const renderAlbum = (category) => {
+    const album = ALBUMS.find((a) => a.category === category);
+    return (
+      <div className="border-[3px] border-black bg-white shadow-[8px_8px_0_#000]">
+        <div className="flex items-center justify-between border-b-[3px] border-black bg-black px-5 py-3 text-white">
+          <h3 className="m-0 text-[13px] font-bold uppercase tracking-[0.12em]">
+            {album.category} / {album.items.length}
+          </h3>
+          <button
+            type="button"
+            onClick={() => setOpenCategory(null)}
+            aria-label="Close album"
+            className="flex cursor-pointer items-center bg-transparent p-1 text-white hover:text-[#FF3300]"
+          >
+            <IoCloseOutline size={22} />
+          </button>
+        </div>
+        <div className="grid gap-6 p-5 sm:grid-cols-2 lg:grid-cols-3 md:p-8">
+          {album.items.map((p) => (
+            <ProjectCard key={p.id} project={p} onOpen={setSelectedProjectId} />
+          ))}
+        </div>
+      </div>
+    );
+  };
 
   return (
     <section
@@ -338,86 +343,35 @@ function Projects() {
       />
 
       <div className="mx-auto max-w-[1200px]">
-        <div className="mb-10 flex flex-wrap items-end justify-between gap-6">
+        <div className="mb-16 flex flex-wrap items-end justify-between gap-6">
           <div>
             <p className="m-0 mb-4 text-[11px] font-bold uppercase tracking-[0.15em] text-black">/ Projects</p>
             <h2 id="projects-title" className="m-0 text-[clamp(44px,8vw,112px)] font-black leading-[0.9] tracking-[-0.05em] text-black">
               Selected <span className="text-[#FF3300]">works.</span>
             </h2>
           </div>
-
-          <div className="flex items-center gap-2">
-            <span className="mr-2 text-[12px] font-bold tabular-nums text-[#555]">
-              {Math.min(startIdx + 1, filteredProjects.length)} – {Math.min(startIdx + visibleItems, filteredProjects.length)} / {filteredProjects.length}
-            </span>
-            <button type="button" onClick={goPrev} disabled={!canPrev} aria-label="Previous projects" className={navBtn}>
-              <IoChevronBackOutline size={18} />
-            </button>
-            <button type="button" onClick={goNext} disabled={!canNext} aria-label="Next projects" className={navBtn}>
-              <IoChevronForwardOutline size={18} />
-            </button>
-          </div>
+          <p className="m-0 max-w-[280px] text-[14px] leading-relaxed text-[#555]">
+            {PROJECTS.length} projects in {ALBUMS.length} albums. Open a folder to see them.
+          </p>
         </div>
 
-        <div className="mb-8 flex flex-wrap gap-2" role="group" aria-label="Filter projects">
-          {filters.map((filter) => {
-            const active = selectedFilter === filter;
-            return (
-              <button
-                key={filter}
-                type="button"
-                onClick={() => handleFilterChange(filter)}
-                aria-pressed={active}
-                className={`cursor-pointer border-[3px] border-black px-4 py-2 text-[12px] font-bold uppercase tracking-[0.06em] transition-colors duration-150 motion-reduce:transition-none ${
-                  active ? 'bg-black text-white' : 'bg-white text-black hover:bg-[#FF3300]'
-                }`}
-              >
-                {filter}
-              </button>
-            );
-          })}
+        <div className="grid gap-10 pt-6 sm:grid-cols-2 lg:grid-cols-3 md:gap-8">
+          {ALBUMS.map((a) => (
+            <StackFolder
+              key={a.category}
+              tab={`${a.items.length} ${a.items.length === 1 ? 'project' : 'projects'}`}
+              images={a.items.filter((p) => p.image).slice(0, 3).map((p) => ({ src: p.image }))}
+              open={openCategory === a.category}
+              onToggle={() => setOpenCategory((cur) => (cur === a.category ? null : a.category))}
+              controls="project-album"
+              label={`${a.category}, ${a.items.length} projects`}
+            >
+              <span className="text-[clamp(30px,3.6vw,44px)] font-black leading-[0.9] tracking-[-0.04em]">{a.category}</span>
+            </StackFolder>
+          ))}
         </div>
 
-        {/* Sliding track; top padding leaves room for screenshots lifting out of the folders. */}
-        <div
-          className="relative w-full overflow-hidden pb-3 pr-2 pt-14"
-          onMouseEnter={() => setIsPaused(true)}
-          onMouseLeave={() => setIsPaused(false)}
-          onFocus={() => setIsPaused(true)}
-          onBlur={() => setIsPaused(false)}
-        >
-          <div
-            className="projects-track"
-            style={{ transform: `translateX(calc(-${startIdx} * (100% + 24px) / ${visibleItems}))` }}
-          >
-            {filteredProjects.map((project) => (
-              <div
-                key={project.id}
-                className="min-w-0"
-                style={{ flex: `0 0 calc((100% - ${(visibleItems - 1) * 24}px) / ${visibleItems})` }}
-              >
-                <FolderCard project={project} onOpen={(p) => setSelectedProjectId(p.id)} />
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {maxStart > 0 && (
-          <div className="mt-6 flex justify-center gap-1.5">
-            {Array.from({ length: maxStart + 1 }).map((_, i) => (
-              <button
-                key={i}
-                type="button"
-                onClick={() => setStartIdx(i)}
-                aria-label={`Go to slide ${i + 1}`}
-                aria-current={i === startIdx ? 'true' : undefined}
-                className={`h-2.5 cursor-pointer border-2 border-black p-0 transition-[width] duration-200 motion-reduce:transition-none ${
-                  i === startIdx ? 'w-7 bg-[#FF3300]' : 'w-2.5 bg-white'
-                }`}
-              />
-            ))}
-          </div>
-        )}
+        <RevealPanel id="project-album" activeKey={openCategory} render={renderAlbum} />
       </div>
     </section>
   );
