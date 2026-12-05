@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { gsap, ScrollTrigger, useGSAP } from '../lib/motion';
+import { gsap, ScrollTrigger, useGSAP, MOTION_OK_QUERY } from '../lib/motion';
 
 const ROWS = [
   { text: 'FRONTEND DEVELOPER • WEB DEVELOPER • ', dir: 1, outline: true },
@@ -31,7 +31,7 @@ function HeroBackdrop({ markerRef, markerSvgRef }) {
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
-      mm.add('(prefers-reduced-motion: no-preference)', () => {
+      mm.add(MOTION_OK_QUERY, () => {
         const root = rootRef.current;
         const rows = [...root.querySelectorAll('[data-row]')].map((el, i) => ({
           el,

@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { gsap, useGSAP } from '../lib/motion';
+import { gsap, useGSAP, MOTION_OK_QUERY } from '../lib/motion';
 import {
   IoCodeSlashOutline,
   IoServerOutline,
@@ -71,7 +71,7 @@ function Skills() {
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
-      mm.add('(prefers-reduced-motion: no-preference)', () => {
+      mm.add(MOTION_OK_QUERY, () => {
         gsap.from('[data-bar]', {
           scaleX: 0,
           duration: 1.1,

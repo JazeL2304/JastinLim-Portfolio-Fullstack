@@ -1,5 +1,5 @@
 import { useId, useRef, useState } from 'react';
-import { gsap, Draggable, useGSAP, REDUCED_MOTION_QUERY } from '../lib/motion';
+import { gsap, Draggable, useGSAP, REDUCED_MOTION_QUERY, MOTION_OK_QUERY } from '../lib/motion';
 
 const SENTENCES = [
   'I bridge technical backends and impactful frontends.',
@@ -102,7 +102,7 @@ function AboutIntro() {
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
-      mm.add('(prefers-reduced-motion: no-preference)', () => {
+      mm.add(MOTION_OK_QUERY, () => {
         const q = gsap.utils.selector(rootRef);
         const lines = q('[data-line]');
         const fills = q('[data-fill]');
@@ -145,9 +145,9 @@ function AboutIntro() {
       const mm = gsap.matchMedia();
       mm.add(
         {
-          motion: '(prefers-reduced-motion: no-preference)',
+          motion: MOTION_OK_QUERY,
           reduced: REDUCED_MOTION_QUERY,
-          parallax: '(prefers-reduced-motion: no-preference) and (min-width: 768px) and (pointer: fine)',
+          parallax: `${MOTION_OK_QUERY} and (min-width: 768px) and (pointer: fine)`,
         },
         (ctx) => {
           const { motion, parallax } = ctx.conditions;

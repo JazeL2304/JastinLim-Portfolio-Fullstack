@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { gsap, ScrollTrigger, useGSAP } from '../lib/motion';
+import { gsap, ScrollTrigger, useGSAP, MOTION_OK_QUERY } from '../lib/motion';
 import reactIcon from '../assets/photo/react.webp';
 import tailwindIcon from '../assets/photo/tailwind.webp';
 import javascriptIcon from '../assets/photo/javascript.webp';
@@ -59,7 +59,7 @@ function MarqueeTicker() {
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
-      mm.add('(prefers-reduced-motion: no-preference)', () => {
+      mm.add(MOTION_OK_QUERY, () => {
         const track = trackRef.current;
         const group = groupRef.current;
         let groupWidth = group.offsetWidth;

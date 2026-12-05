@@ -9,20 +9,40 @@ import { useGSAP } from '@gsap/react';
 import Lenis from 'lenis';
 import 'lenis/dist/lenis.css';
 
+// false: every visitor gets the full motion, whatever their OS "reduce motion" setting says.
+// true: honour prefers-reduced-motion again (static fallbacks, no Lenis, no pins).
+export const RESPECT_REDUCED_MOTION = false;
+
 gsap.registerPlugin(ScrollTrigger, Draggable, InertiaPlugin, DrawSVGPlugin, SplitText, useGSAP);
 ScrollTrigger.config({ ignoreMobileResize: true });
 
-export const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
+const OS_REDUCED_QUERY = '(prefers-reduced-motion: reduce)';
+
+// Media queries for gsap.matchMedia. With the OS setting ignored, "motion" always matches and "reduced" never does.
+export const MOTION_OK_QUERY = RESPECT_REDUCED_MOTION ? '(prefers-reduced-motion: no-preference)' : 'all';
+export const REDUCED_MOTION_QUERY = RESPECT_REDUCED_MOTION ? OS_REDUCED_QUERY : 'not all';
 
 export function prefersReducedMotion() {
-  return typeof window !== 'undefined' && window.matchMedia(REDUCED_MOTION_QUERY).matches;
+  return RESPECT_REDUCED_MOTION && typeof window !== 'undefined' && window.matchMedia(OS_REDUCED_QUERY).matches;
+}
+
+// CSS reads the same switch: <html data-motion="reduce"> drives the motion-safe / motion-reduce variants
+// and the reduced-motion rules in index.css, instead of @media (prefers-reduced-motion).
+if (typeof window !== 'undefined') {
+  const syncMotionAttr = () => {
+    if (prefersReducedMotion()) document.documentElement.dataset.motion = 'reduce';
+    else delete document.documentElement.dataset.motion;
+  };
+  syncMotionAttr();
+  if (RESPECT_REDUCED_MOTION) window.matchMedia(OS_REDUCED_QUERY).addEventListener('change', syncMotionAttr);
 }
 
 export function useReducedMotion() {
   const [reduced, setReduced] = useState(prefersReducedMotion);
 
   useEffect(() => {
-    const mq = window.matchMedia(REDUCED_MOTION_QUERY);
+    if (!RESPECT_REDUCED_MOTION) return undefined;
+    const mq = window.matchMedia(OS_REDUCED_QUERY);
     const onChange = () => setReduced(mq.matches);
     mq.addEventListener('change', onChange);
     return () => mq.removeEventListener('change', onChange);
@@ -55,14 +75,15 @@ export function scrollToTarget(target, options = {}) {
 }
 
 // Smooth scroll driven by gsap.ticker so Lenis and ScrollTrigger share one frame loop.
-// Disabled entirely when the user prefers reduced motion. `enabled` pauses scrolling (e.g. during the loader).
+// Disabled entirely only when reduced motion is respected and requested. `enabled` pauses scrolling (e.g. during the loader).
 export function useSmoothScroll(enabled = true) {
   const reduced = useReducedMotion();
 
   useEffect(() => {
     if (reduced) return undefined;
 
-    const instance = new Lenis({ autoRaf: false, lerp: 0.1, smoothWheel: true });
+    // Lenis checks the OS setting on its own too; tie it to the same switch.
+    const instance = new Lenis({ autoRaf: false, lerp: 0.1, smoothWheel: true, respectReducedMotion: RESPECT_REDUCED_MOTION });
     const update = (time) => instance.raf(time * 1000);
 
     instance.on('scroll', ScrollTrigger.update);
