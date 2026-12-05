@@ -240,7 +240,7 @@ const ProjectCard = memo(function ProjectCard({ project, onOpen }) {
       data-reveal-item
       onClick={() => onOpen(project.id)}
       aria-label={`${project.title}, view details`}
-      className="nb-press group flex h-full w-full cursor-pointer flex-col border-[3px] border-black bg-white p-0 text-left shadow-[5px_5px_0_#000] transition-[transform,box-shadow] duration-150 hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[3px_3px_0_#000] motion-reduce:transition-none focus-visible:outline-[3px] focus-visible:outline-offset-4 focus-visible:outline-black"
+      className="nb-press group flex w-full cursor-pointer flex-col sm:w-[calc((100%-1.5rem)/2)] lg:w-[calc((100%-3rem)/3)] border-[3px] border-black bg-white p-0 text-left shadow-[5px_5px_0_#000] transition-[transform,box-shadow] duration-150 hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[3px_3px_0_#000] motion-reduce:transition-none focus-visible:outline-[3px] focus-visible:outline-offset-4 focus-visible:outline-black"
     >
       <span className="block aspect-[16/10] w-full overflow-hidden border-b-[3px] border-black bg-[#111]">
         {project.image ? (
@@ -307,7 +307,8 @@ function Projects() {
             <IoCloseOutline size={22} />
           </button>
         </div>
-        <div className="grid gap-6 p-5 sm:grid-cols-2 lg:grid-cols-3 md:p-8">
+        {/* Fixed-width cards in a centred wrap: a short last row sits in the middle; cards in a row stretch to one height. */}
+        <div className="flex flex-wrap items-stretch justify-center gap-6 p-5 md:p-8">
           {album.items.map((p) => (
             <ProjectCard key={p.id} project={p} onOpen={setSelectedProjectId} />
           ))}
