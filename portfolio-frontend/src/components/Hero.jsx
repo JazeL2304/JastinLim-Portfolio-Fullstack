@@ -8,6 +8,7 @@ import {
 } from 'react-icons/io5';
 import cvFile from '../assets/cv/Jastin Lim-resume.pdf';
 import HeroReveal from './HeroReveal';
+import HeroBackdrop from './HeroBackdrop';
 import { gsap, useGSAP, scrollToTarget, REDUCED_MOTION_QUERY } from '../lib/motion';
 
 const NAV_HEIGHT = 64;
@@ -17,6 +18,40 @@ const CARD_END = {
   desktop: { scale: 0.74, insetX: 0.12, insetY: 0.1 },
   mobile: { scale: 0.86, insetX: 0.03, insetY: 0.08 },
 };
+
+// Marker stroke starts once the card is a third of the way formed and ends with it.
+const MARKER_FROM = 0.35;
+
+// A loose, hand-drawn loop around the final card in pixel space: jittered ellipse points that spiral out a
+// little so the start and end overshoot each other, smoothed with Catmull-Rom curves.
+function markerLoop(w, h, end) {
+  const cardHalfW = (w * end.scale * (1 - 2 * end.insetX)) / 2;
+  const cardHalfH = (h * end.scale * (1 - 2 * end.insetY)) / 2;
+  // An ellipse through the card's corners is ~1.41x its half size; a bit less reads as a loose loop.
+  const rx = Math.min(cardHalfW * 1.36, w * 0.48);
+  const ry = Math.min(cardHalfH * 1.36, h * 0.46);
+  const cx = w / 2;
+  const cy = h / 2;
+  const n = 18;
+  const pts = [];
+  for (let i = 0; i <= n; i += 1) {
+    const t = i / n;
+    const a = -2.2 + t * (Math.PI * 2 + 0.6);
+    const noise = Math.sin(i * 12.9898) * 43758.5453;
+    const k = 1 + (noise - Math.floor(noise) - 0.5) * 0.05 + t * 0.035;
+    pts.push([cx + rx * k * Math.cos(a), cy + ry * k * Math.sin(a)]);
+  }
+  let d = `M${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}`;
+  for (let i = 0; i < pts.length - 1; i += 1) {
+    const p0 = pts[Math.max(0, i - 1)];
+    const [p1, p2] = [pts[i], pts[i + 1]];
+    const p3 = pts[Math.min(pts.length - 1, i + 2)];
+    const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
+    const c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+    d += ` C${c1[0].toFixed(1)},${c1[1].toFixed(1)} ${c2[0].toFixed(1)},${c2[1].toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`;
+  }
+  return d;
+}
 
 
 const giantWord =
@@ -62,6 +97,8 @@ function Hero() {
   const pinRef = useRef(null);
   const sectionRef = useRef(null);
   const frameRef = useRef(null);
+  const markerRef = useRef(null);
+  const markerSvgRef = useRef(null);
 
   // Lando-style exit: pin the hero, then scrub it down (scale + clip-path) into a bordered card.
   useGSAP(
@@ -75,8 +112,21 @@ function Hero() {
 
           const section = sectionRef.current;
           const frame = frameRef.current;
+          const marker = markerRef.current;
           const end = conditions.desktop ? CARD_END.desktop : CARD_END.mobile;
           const state = { p: 0 };
+          // A signature path from the assets comes with its own d; otherwise build the loop for this size.
+          const ownPath = marker.hasAttribute('d') && !marker.dataset.generated;
+
+          const buildMarker = () => {
+            if (ownPath) return;
+            const w = pinRef.current.offsetWidth;
+            const h = pinRef.current.offsetHeight;
+            markerSvgRef.current.setAttribute('viewBox', `0 0 ${w} ${h}`);
+            marker.setAttribute('d', markerLoop(w, h, end));
+            marker.dataset.generated = 'true';
+          };
+          buildMarker();
 
           const apply = () => {
             const { p } = state;
@@ -90,6 +140,8 @@ function Hero() {
             const fy = ((1 - scale * (1 - 2 * iy)) / 2) * 100;
             frame.style.inset = `${fy}% ${fx}%`;
             frame.style.opacity = String(Math.min(1, p * 4));
+            const draw = Math.min(1, Math.max(0, (p - MARKER_FROM) / (1 - MARKER_FROM)));
+            gsap.set(marker, { drawSVG: `0% ${draw * 100}%`, visibility: draw > 0 ? 'visible' : 'hidden' });
           };
 
           apply();
@@ -105,6 +157,10 @@ function Hero() {
               scrub: true,
               anticipatePin: 1,
               invalidateOnRefresh: true,
+              onRefresh: () => {
+                buildMarker();
+                apply();
+              },
             },
           });
 
@@ -112,6 +168,8 @@ function Hero() {
             section.style.transform = '';
             section.style.clipPath = '';
             frame.style.opacity = '0';
+            gsap.set(marker, { clearProps: 'all' });
+            marker.style.visibility = 'hidden';
           };
         },
       );
@@ -121,10 +179,11 @@ function Hero() {
 
   return (
     <div ref={pinRef} className="dot-grid relative overflow-hidden">
+      <HeroBackdrop markerRef={markerRef} markerSvgRef={markerSvgRef} />
       <section
         ref={sectionRef}
         aria-labelledby="hero-title"
-        className="hero relative flex min-h-[100svh] flex-col overflow-hidden bg-black px-5 pb-10 pt-[84px] text-white md:px-10 lg:block lg:h-[100svh] lg:min-h-[680px] lg:p-0"
+        className="hero relative z-10 flex min-h-[100svh] flex-col overflow-hidden bg-black px-5 pb-10 pt-[84px] text-white md:px-10 lg:block lg:h-[100svh] lg:min-h-[680px] lg:p-0"
         style={{ fontFamily: "'Space Grotesk', sans-serif" }}
       >
         <h1 id="hero-title" className="sr-only">
