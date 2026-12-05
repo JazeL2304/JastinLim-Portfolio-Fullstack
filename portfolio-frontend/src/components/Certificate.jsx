@@ -152,7 +152,7 @@ function IssuerFolder({ group, open, onToggle }) {
           <img src={logo} alt="" className="block max-h-7 w-auto max-w-[120px] object-contain" draggable="false" />
         </span>
       )}
-      <span className="text-[clamp(32px,4vw,48px)] font-black leading-[0.9] tracking-[-0.04em]"><RollText text={group.issuer} alt="#fff" className="leading-[1.05]" /></span>
+      <span className="text-[clamp(32px,4vw,48px)] font-black leading-[0.9] tracking-[-0.04em]"><RollText text={group.issuer} className="leading-[1.05]" /></span>
       <span className="mt-2 text-[11px] font-bold uppercase tracking-[0.12em]">{group.range}</span>
     </StackFolder>
   );

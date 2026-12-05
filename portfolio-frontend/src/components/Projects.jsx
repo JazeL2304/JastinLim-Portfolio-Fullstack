@@ -78,7 +78,7 @@ const Modal = memo(({ show, onClose, message }) => (
           {msg}
         </p>
         <button className="nb-btn" style={{ width: '100%', justifyContent: 'center' }} onClick={onClose}>
-          <RollText text="GOT IT" alt="#fff" />
+          <RollText text="GOT IT" />
         </button>
       </div>
     )}
@@ -188,7 +188,7 @@ const ProjectDetailModal = memo(function ProjectDetailModal({ project, onClose, 
                   className="nb-btn"
                   style={{ fontSize: '12px', padding: '10px 20px' }}
                 >
-                  <SiFigma size={12} /> <RollText text="VIEW DESIGN" alt="#fff" />
+                  <SiFigma size={12} /> <RollText text="VIEW DESIGN" />
                 </button>
                 <button
                   onClick={() => handleLinkClick(project.demoLink, 'Prototype Demo')}
@@ -205,7 +205,7 @@ const ProjectDetailModal = memo(function ProjectDetailModal({ project, onClose, 
                   className="nb-btn"
                   style={{ fontSize: '12px', padding: '10px 20px' }}
                 >
-                  <IoOpenOutline size={12} /> <RollText text="LIVE DEMO" alt="#fff" />
+                  <IoOpenOutline size={12} /> <RollText text="LIVE DEMO" />
                 </button>
                 <button
                   onClick={() => handleLinkClick(project.githubLink, 'GitHub Repository')}
@@ -355,7 +355,7 @@ function Projects() {
               controls="project-album"
               label={`${a.category}, ${a.items.length} projects`}
             >
-              <span className="text-[clamp(30px,3.6vw,44px)] font-black leading-[0.9] tracking-[-0.04em]"><RollText text={a.category} alt="#fff" className="leading-[1.05]" /></span>
+              <span className="text-[clamp(30px,3.6vw,44px)] font-black leading-[0.9] tracking-[-0.04em]"><RollText text={a.category} className="leading-[1.05]" /></span>
             </StackFolder>
             </div>
           ))}

@@ -20,6 +20,26 @@
   border-radius: 50% !important;
 }
 
+/* RollText (Lando technique): a word clips to exactly one line-height; each letter's copy is its own
+   text-shadow one line-height below, so translateY(-100%) shows the copy exactly in place.
+   em values are the fallback where the lh unit is not supported. */
+.roll-word {
+  display: inline-block;
+  vertical-align: top;
+  height: 1.2em;
+  height: 1lh;
+  overflow: hidden;
+  overflow: clip;
+  white-space: pre;
+}
+
+.roll-char {
+  display: inline-block;
+  white-space: pre;
+  text-shadow: 0 1.2em 0 currentColor;
+  text-shadow: 0 1lh 0 currentColor;
+}
+
 body, html, #root {
   margin: 0;
   padding: 0;

@@ -1,8 +1,8 @@
 import RollText from './RollText';
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { IoLogoGithub } from 'react-icons/io5';
 import cvFile from '../assets/cv/Jastin Lim-resume.pdf';
-import { scrollToTarget } from '../lib/motion';
+import { gsap, scrollToTarget } from '../lib/motion';
 
 const NAV_HEIGHT = 64;
 const GITHUB_URL = 'https://github.com/JazeL2304';
@@ -22,6 +22,39 @@ const resumeBtn =
   'hover:translate-x-[3px] hover:translate-y-[3px] hover:shadow-[2px_2px_0_#fff] ' +
   'motion-reduce:transition-none ' +
   'focus-visible:outline-[3px] focus-visible:outline-offset-4 focus-visible:outline-[#FF3300]';
+
+// Menu text turns orange on hover over 0.6s with the roll's ease.
+const linkColor = 'transition-colors duration-600 ease-[cubic-bezier(0.19,1,0.22,1)] motion-reduce:transition-none hover:text-[#FF3300]';
+
+// Thin wavy orange line under the active menu item, drawn in with DrawSVG when it becomes active.
+function ActiveSquiggle({ active }) {
+  const pathRef = useRef(null);
+
+  useEffect(() => {
+    const path = pathRef.current;
+    if (active) gsap.fromTo(path, { drawSVG: '0%' }, { drawSVG: '100%', duration: 0.7, ease: 'expo.out', overwrite: true });
+    else gsap.to(path, { drawSVG: '100% 100%', duration: 0.35, ease: 'power2.in', overwrite: true });
+  }, [active]);
+
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 100 8"
+      preserveAspectRatio="none"
+      className="pointer-events-none absolute -bottom-2 left-0 h-[7px] w-full overflow-visible"
+    >
+      <path
+        ref={pathRef}
+        d="M1 4 Q 7.1 0.5 13.3 4 T 25.6 4 T 37.8 4 T 50 4 T 62.3 4 T 74.5 4 T 86.8 4 T 99 4"
+        fill="none"
+        stroke="#FF3300"
+        strokeWidth="2"
+        strokeLinecap="round"
+        style={{ strokeDasharray: '0 1' }}
+      />
+    </svg>
+  );
+}
 
 const focusRing =
   'focus-visible:outline-[3px] focus-visible:outline-offset-4 focus-visible:outline-[#FF3300]';
@@ -103,11 +136,14 @@ function Navbar() {
                     type="button"
                     onClick={() => goTo(item.id)}
                     aria-current={active ? 'true' : undefined}
-                    className={`cursor-pointer bg-transparent px-0 py-1 text-[13px] font-bold uppercase tracking-[0.06em] transition-colors duration-150 motion-reduce:transition-none hover:text-[#FF3300] ${focusRing} ${
+                    className={`cursor-pointer bg-transparent px-0 py-1 text-[13px] font-bold uppercase tracking-[0.06em] ${linkColor} ${focusRing} ${
                       active ? 'text-[#FF3300]' : 'text-white'
                     }`}
                   >
-                    <RollText text={item.label} />
+                    <span className="relative inline-block">
+                      <RollText text={item.label} />
+                      <ActiveSquiggle active={active} />
+                    </span>
                   </button>
                 </li>
               );
@@ -125,7 +161,7 @@ function Navbar() {
           </a>
 
           <button type="button" onClick={handleResumeClick} className={resumeBtn}>
-            <RollText text="Resume" alt="#fff" />
+            <RollText text="Resume" />
           </button>
         </div>
 
@@ -168,11 +204,14 @@ function Navbar() {
                     type="button"
                     onClick={() => goTo(item.id)}
                     aria-current={active ? 'true' : undefined}
-                    className={`block w-full cursor-pointer bg-transparent py-3 text-left text-[22px] font-black uppercase tracking-[-0.02em] ${focusRing} ${
+                    className={`block w-full cursor-pointer bg-transparent py-3 text-left text-[22px] font-black uppercase tracking-[-0.02em] ${linkColor} ${focusRing} ${
                       active ? 'text-[#FF3300]' : 'text-white'
                     }`}
                   >
-                    <RollText text={item.label} />
+                    <span className="relative inline-block">
+                      <RollText text={item.label} />
+                      <ActiveSquiggle active={active} />
+                    </span>
                   </button>
                 </li>
               );
@@ -180,13 +219,13 @@ function Navbar() {
           </ul>
           <div className="mt-5 flex items-center gap-5">
             <button type="button" onClick={handleResumeClick} className={resumeBtn}>
-              <RollText text="Resume" alt="#fff" />
+              <RollText text="Resume" />
             </button>
             <a
               href={GITHUB_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className={`flex items-center gap-2 text-[13px] font-bold uppercase tracking-[0.06em] text-white ${focusRing}`}
+              className={`flex items-center gap-2 text-[13px] font-bold uppercase tracking-[0.06em] text-white ${linkColor} ${focusRing}`}
             >
               <IoLogoGithub size={22} aria-hidden="true" /> <RollText text="GitHub" />
             </a>

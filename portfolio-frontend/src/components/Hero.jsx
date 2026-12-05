@@ -226,7 +226,7 @@ function Hero() {
             onClick={scrollToProjects}
             className={`${btnBase} bg-[#FF3300] shadow-[5px_5px_0_#fff] hover:shadow-[2px_2px_0_#fff]`}
           >
-            <RollText text="View projects" alt="#fff" /> <IoArrowDownOutline size={16} aria-hidden="true" />
+            <RollText text="View projects" /> <IoArrowDownOutline size={16} aria-hidden="true" />
           </button>
   
           <button

@@ -133,7 +133,7 @@ function About() {
               <div>
                 <div className="text-[18px] font-bold tracking-[0.02em]">Jastin Lim&apos;s GitHub Activity</div>
                 <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" className="text-[13px] text-[#FF3300] no-underline">
-                  <RollText text="@JazeL2304" alt="#fff" />
+                  <RollText text="@JazeL2304" />
                 </a>
               </div>
             </div>

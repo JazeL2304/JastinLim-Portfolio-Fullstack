@@ -1,30 +1,29 @@
-import { useRef } from 'react';
+import { Fragment, useRef } from 'react';
 import { gsap, useGSAP, prefersReducedMotion } from '../lib/motion';
 
-const roll = { duration: 0.5, ease: 'power3.out', stagger: 0.02, overwrite: 'auto' };
+// expo.out matches cubic-bezier(0.19, 1, 0.22, 1). overwrite: true kills any running roll on the same
+// letters, so a quick in/out always ends on a full position (0% or -100%), never half way.
+const ROLL = { duration: 0.5, ease: 'expo.out', stagger: 0.02, overwrite: true };
 
-// Hover text roll. Each letter is a column holding the glyph twice inside a one-line clip;
-// hovering the closest link, button or [data-roll-host] (a card or tag that is not a link) lifts every column by one line (staggered), so the copy rolls in
-// from below, and leaving rolls it back. Words stay separate so long labels can still wrap.
-// Screen readers get the plain text; the split letters are aria-hidden.
-// Reduced motion: no movement, the letters only switch to `alt` colour.
-function RollText({ text, alt = '#FF3300', className = '' }) {
+// Hover text roll (Lando technique). Each letter is an inline-block whose copy is its own text-shadow,
+// exactly one line-height below it; each word clips to one line (.roll-word / .roll-char in index.css).
+// Hovering the closest link, button or [data-roll-host] moves every letter up by 100% (staggered) so the
+// shadow copy lands exactly where the letter was; leaving moves them back to 0%. Words stay separate so
+// long labels can still wrap. Screen readers get the plain text; the letters are aria-hidden.
+// Colour comes from the host's own styles (the copy follows it through currentColor).
+function RollText({ text, className = '' }) {
   const ref = useRef(null);
 
   useGSAP(
     () => {
       const root = ref.current;
       const host = root.closest('a, button, [data-roll-host]') || root.parentElement;
-      const cols = root.querySelectorAll('[data-roll-col]');
+      const chars = root.querySelectorAll('[data-roll-char]');
 
       const enter = () => {
-        if (prefersReducedMotion()) root.setAttribute('data-roll-on', '');
-        else gsap.to(cols, { yPercent: -50, ...roll });
+        if (!prefersReducedMotion()) gsap.to(chars, { yPercent: -100, ...ROLL });
       };
-      const leave = () => {
-        root.removeAttribute('data-roll-on');
-        gsap.to(cols, { yPercent: 0, ...roll });
-      };
+      const leave = () => gsap.to(chars, { yPercent: 0, ...ROLL });
 
       host.addEventListener('pointerenter', enter);
       host.addEventListener('pointerleave', leave);
@@ -43,25 +42,20 @@ function RollText({ text, alt = '#FF3300', className = '' }) {
   const words = text.split(' ');
 
   return (
-    <span
-      ref={ref}
-      className={`transition-colors duration-150 data-[roll-on]:text-[var(--roll-alt)] ${className}`}
-      style={{ '--roll-alt': alt }}
-    >
+    <span ref={ref} className={className}>
       <span className="sr-only">{text}</span>
       <span aria-hidden="true">
-        {words.map((word, w) => (
-          <span key={w}>
-            {w > 0 && ' '}
-            <span className="inline-flex h-[1lh] overflow-hidden align-top">
-              {[...word].map((ch, i) => (
-                <span key={i} data-roll-col className="inline-flex flex-col">
-                  <span>{ch}</span>
-                  <span>{ch}</span>
+        {words.map((word, i) => (
+          <Fragment key={`${word}-${i}`}>
+            {i > 0 && ' '}
+            <span className="roll-word">
+              {[...word].map((ch, j) => (
+                <span key={j} data-roll-char className="roll-char">
+                  {ch}
                 </span>
               ))}
             </span>
-          </span>
+          </Fragment>
         ))}
       </span>
     </span>

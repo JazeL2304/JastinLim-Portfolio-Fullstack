@@ -61,7 +61,7 @@ function ResultModal({ modal, onClose }) {
           {message}
         </p>
         <button className="nb-btn" style={{ width: '100%', justifyContent: 'center' }} onClick={onClose}>
-          <RollText text="GOT IT" alt="#fff" />
+          <RollText text="GOT IT" />
         </button>
       </div>
       );
@@ -244,7 +244,7 @@ function Contact() {
                 ) : (
                   <>
                     <IoSendOutline size={14} aria-hidden="true" />
-                    <RollText text="Send message" alt="#fff" />
+                    <RollText text="Send message" />
                   </>
                 )}
               </button>

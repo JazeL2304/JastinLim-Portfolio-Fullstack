@@ -16,7 +16,8 @@ const followLinks = [
 ];
 
 const heading = 'm-0 mb-3 text-[13px] font-bold text-[#888]';
-const link = 'text-[13px] text-white no-underline transition-colors duration-150 hover:text-[#FF3300] motion-reduce:transition-none';
+// Footer links turn orange on hover over 0.6s with the text roll's ease (cubic-bezier(0.19, 1, 0.22, 1)).
+const link = 'text-[13px] text-white no-underline transition-colors duration-600 ease-[cubic-bezier(0.19,1,0.22,1)] hover:text-[#FF3300] motion-reduce:transition-none';
 
 function Footer() {
   const go = (e, id) => {
