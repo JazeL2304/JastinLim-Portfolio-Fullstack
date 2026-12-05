@@ -78,7 +78,7 @@ const Modal = memo(({ show, onClose, message }) => (
           {msg}
         </p>
         <button className="nb-btn" style={{ width: '100%', justifyContent: 'center' }} onClick={onClose}>
-          GOT IT
+          <RollText text="GOT IT" alt="#fff" />
         </button>
       </div>
     )}
@@ -188,14 +188,14 @@ const ProjectDetailModal = memo(function ProjectDetailModal({ project, onClose, 
                   className="nb-btn"
                   style={{ fontSize: '12px', padding: '10px 20px' }}
                 >
-                  <SiFigma size={12} /> VIEW DESIGN
+                  <SiFigma size={12} /> <RollText text="VIEW DESIGN" alt="#fff" />
                 </button>
                 <button
                   onClick={() => handleLinkClick(project.demoLink, 'Prototype Demo')}
                   className="nb-btn nb-btn-outline nb-border"
                   style={{ fontSize: '12px', padding: '10px 20px' }}
                 >
-                  <IoFlashOutline size={12} /> PROTOTYPE
+                  <IoFlashOutline size={12} /> <RollText text="PROTOTYPE" />
                 </button>
               </>
             ) : (
@@ -205,14 +205,14 @@ const ProjectDetailModal = memo(function ProjectDetailModal({ project, onClose, 
                   className="nb-btn"
                   style={{ fontSize: '12px', padding: '10px 20px' }}
                 >
-                  <IoOpenOutline size={12} /> LIVE DEMO
+                  <IoOpenOutline size={12} /> <RollText text="LIVE DEMO" alt="#fff" />
                 </button>
                 <button
                   onClick={() => handleLinkClick(project.githubLink, 'GitHub Repository')}
                   className="nb-btn nb-btn-outline nb-border"
                   style={{ fontSize: '12px', padding: '10px 20px' }}
                 >
-                  <IoCodeSlashOutline size={12} /> VIEW CODE
+                  <IoCodeSlashOutline size={12} /> <RollText text="VIEW CODE" />
                 </button>
               </>
             )}
@@ -256,7 +256,7 @@ const ProjectCard = memo(function ProjectCard({ project, onOpen }) {
           <span className={`nb-circle inline-block h-2 w-2 ${project.status === 'Production' ? 'bg-[#22c55e]' : 'bg-[#555]'}`} aria-hidden="true" />
           {project.status}
         </span>
-        <span className="mb-3 line-clamp-2 text-[17px] font-black leading-tight tracking-[-0.02em] text-black">{project.title}</span>
+        <span className="mb-3 text-[17px] font-black leading-tight tracking-[-0.02em] text-black"><RollText text={project.title} /></span>
         <span className="mt-auto flex flex-wrap gap-1.5">
           {project.techStack.map((tech) => (
             <span key={tech} className="border-2 border-black px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.06em] text-black">

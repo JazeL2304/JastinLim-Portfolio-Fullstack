@@ -4,7 +4,7 @@ import { gsap, useGSAP, prefersReducedMotion } from '../lib/motion';
 const roll = { duration: 0.5, ease: 'power3.out', stagger: 0.02, overwrite: 'auto' };
 
 // Hover text roll. Each letter is a column holding the glyph twice inside a one-line clip;
-// hovering the closest link/button lifts every column by one line (staggered), so the copy rolls in
+// hovering the closest link, button or [data-roll-host] (a card or tag that is not a link) lifts every column by one line (staggered), so the copy rolls in
 // from below, and leaving rolls it back. Words stay separate so long labels can still wrap.
 // Screen readers get the plain text; the split letters are aria-hidden.
 // Reduced motion: no movement, the letters only switch to `alt` colour.
@@ -14,7 +14,7 @@ function RollText({ text, alt = '#FF3300', className = '' }) {
   useGSAP(
     () => {
       const root = ref.current;
-      const host = root.closest('a, button') || root.parentElement;
+      const host = root.closest('a, button, [data-roll-host]') || root.parentElement;
       const cols = root.querySelectorAll('[data-roll-col]');
 
       const enter = () => {

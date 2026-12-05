@@ -1,3 +1,4 @@
+import RollText from './RollText';
 import React from 'react';
 import myPhoto from '../assets/photo/FOTO_JASTIN_1.webp';
 import worklightLogo from '../assets/logo/worklight.png';
@@ -84,8 +85,8 @@ function About() {
               >
                 <IoLogoGithub size={28} aria-hidden="true" />
                 <span>
-                  <span className="block text-[13px] font-bold tracking-[0.03em]">github.com/JazeL2304</span>
-                  <span className="mt-0.5 block text-[11px] text-[#888]">222 contributions in the last year</span>
+                  <span className="block text-[13px] font-bold tracking-[0.03em]"><RollText text="github.com/JazeL2304" /></span>
+                  <span className="mt-0.5 block text-[11px] text-[#888]"><RollText text="222 contributions in the last year" /></span>
                 </span>
                 <IoOpenOutline size={14} className="ml-auto text-[#888]" aria-hidden="true" />
               </a>
@@ -100,11 +101,11 @@ function About() {
               <h3 className={`${label} mb-3`}>/ Core facts</h3>
               <dl className="m-0 mb-10 grid gap-4 sm:grid-cols-2">
                 {facts.map((f) => (
-                  <div key={f.label} className="border-[3px] border-black bg-white p-4 shadow-[5px_5px_0_#000]">
-                    <dt className="mb-1 text-[11px] font-bold uppercase tracking-[0.12em] text-[#555]">{f.label}</dt>
+                  <div key={f.label} data-roll-host className="border-[3px] border-black bg-white p-4 shadow-[5px_5px_0_#000]">
+                    <dt className="mb-1 text-[11px] font-bold uppercase tracking-[0.12em] text-[#555]"><RollText text={f.label} /></dt>
                     <dd className="m-0 flex items-center gap-2 text-[15px] font-bold leading-snug text-black">
                       {f.status && <span className="nb-circle inline-block h-2.5 w-2.5 shrink-0 bg-[#22c55e]" aria-hidden="true" />}
-                      {f.value}
+                      <RollText text={f.value} />
                     </dd>
                   </div>
                 ))}
@@ -115,9 +116,10 @@ function About() {
                 {interests.map((tag) => (
                   <li
                     key={tag}
+                    data-roll-host
                     className="border-[3px] border-black bg-black px-3.5 py-1.5 text-[11px] font-bold tracking-[0.1em] text-white"
                   >
-                    {tag}
+                    <RollText text={tag} />
                   </li>
                 ))}
               </ul>
@@ -131,7 +133,7 @@ function About() {
               <div>
                 <div className="text-[18px] font-bold tracking-[0.02em]">Jastin Lim&apos;s GitHub Activity</div>
                 <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" className="text-[13px] text-[#FF3300] no-underline">
-                  @JazeL2304
+                  <RollText text="@JazeL2304" alt="#fff" />
                 </a>
               </div>
             </div>
@@ -163,6 +165,7 @@ function About() {
             {timeline.map((item) => (
               <li
                 key={item.title + item.org}
+                data-roll-host
                 className={`grid items-center gap-5 border-[3px] border-black bg-white p-5 sm:grid-cols-[140px_1fr] sm:gap-8 md:p-6 ${
                   item.active ? 'shadow-[6px_6px_0_#FF3300]' : 'shadow-[5px_5px_0_#000]'
                 }`}
@@ -173,12 +176,12 @@ function About() {
                 </div>
                 <div>
                   <div className="mb-1 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                    <h4 className="m-0 text-[18px] font-black tracking-[-0.02em] text-black">{item.title}</h4>
+                    <h4 className="m-0 text-[18px] font-black tracking-[-0.02em] text-black"><RollText text={item.title} /></h4>
                     <span className={`text-[11px] font-bold uppercase tracking-[0.1em] ${item.active ? 'text-[#CC2900]' : 'text-[#555]'}`}>
                       {item.period}
                     </span>
                   </div>
-                  <div className="mb-2 text-[13px] font-bold text-[#555]">{item.org}</div>
+                  <div className="mb-2 text-[13px] font-bold text-[#555]"><RollText text={item.org} /></div>
                   <p className="m-0 text-[14px] leading-relaxed text-[#555]">{item.desc}</p>
                 </div>
               </li>

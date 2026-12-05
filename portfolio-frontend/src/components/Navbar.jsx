@@ -89,7 +89,7 @@ function Navbar() {
           aria-label="Jastin Lim, back to top"
           className={`cursor-pointer bg-transparent p-0 text-[28px] font-black leading-none tracking-[-0.04em] text-white ${focusRing}`}
         >
-          JL<span className="text-[#FF3300]">.</span>
+          <RollText text="JL" /><span className="text-[#FF3300]">.</span>
         </button>
 
         {/* Desktop menu */}
@@ -188,7 +188,7 @@ function Navbar() {
               rel="noopener noreferrer"
               className={`flex items-center gap-2 text-[13px] font-bold uppercase tracking-[0.06em] text-white ${focusRing}`}
             >
-              <IoLogoGithub size={22} aria-hidden="true" /> GitHub
+              <IoLogoGithub size={22} aria-hidden="true" /> <RollText text="GitHub" />
             </a>
           </div>
         </div>

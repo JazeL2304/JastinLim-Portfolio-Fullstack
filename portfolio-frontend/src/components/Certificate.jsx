@@ -304,8 +304,8 @@ function Certificate() {
                       className="flex w-full cursor-pointer items-center gap-4 bg-white px-5 py-4 text-left transition-colors duration-150 hover:bg-[#f5f5f5] motion-reduce:transition-none"
                     >
                       <IoRibbonOutline size={20} className="shrink-0 text-[#CC2900]" aria-hidden="true" />
-                      <span className="flex-1 text-[15px] font-bold text-black">{c.title}</span>
-                      <span className="hidden text-[11px] font-bold uppercase tracking-[0.1em] text-[#555] sm:block">{c.date}</span>
+                      <span className="flex-1 text-[15px] font-bold text-black"><RollText text={c.title} /></span>
+                      <span className="hidden text-[11px] font-bold uppercase tracking-[0.1em] text-[#555] sm:block"><RollText text={c.date} /></span>
                       <IoChevronForwardOutline size={18} className="shrink-0 text-black" aria-hidden="true" />
                     </button>
                   </li>

@@ -1,3 +1,4 @@
+import RollText from './RollText';
 import { useRef } from 'react';
 import { gsap, useGSAP, MOTION_OK_QUERY } from '../lib/motion';
 import {
@@ -52,9 +53,9 @@ const SKILL_COLUMNS = [
 
 function SkillRow({ name, pct }) {
   return (
-    <li className="mb-4 last:mb-0">
+    <li data-roll-host className="mb-4 last:mb-0">
       <div className="mb-1.5 flex justify-between text-[13px]">
-        <span className="font-bold text-white">{name}</span>
+        <span className="font-bold text-white"><RollText text={name} /></span>
         <span className="tabular-nums text-[#888]">{pct}%</span>
       </div>
       <div className="h-2.5 w-full border-2 border-[#333] bg-[#1a1a1a]">
@@ -111,9 +112,9 @@ function Skills() {
           {SKILL_COLUMNS.map(({ id, label, skills, ...col }) => {
             const Icon = col.Icon;
             return (
-            <div key={id} className="border-[3px] border-white bg-[#111] p-6 shadow-[6px_6px_0_#FF3300]">
+            <div key={id} data-roll-host className="border-[3px] border-white bg-[#111] p-6 shadow-[6px_6px_0_#FF3300]">
               <Icon className="mb-3 h-7 w-7 text-[#FF3300]" aria-hidden="true" />
-              <h3 className="m-0 mb-6 text-[13px] font-bold uppercase tracking-[0.12em] text-white">{label}</h3>
+              <h3 className="m-0 mb-6 text-[13px] font-bold uppercase tracking-[0.12em] text-white"><RollText text={label} /></h3>
               <ul className="m-0 list-none p-0">
                 {skills.map((skill) => (
                   <SkillRow key={skill.name} {...skill} />

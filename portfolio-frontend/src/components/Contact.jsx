@@ -61,7 +61,7 @@ function ResultModal({ modal, onClose }) {
           {message}
         </p>
         <button className="nb-btn" style={{ width: '100%', justifyContent: 'center' }} onClick={onClose}>
-          GOT IT
+          <RollText text="GOT IT" alt="#fff" />
         </button>
       </div>
       );
