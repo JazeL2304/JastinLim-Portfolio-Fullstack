@@ -1,120 +1,79 @@
 import { IoLogoGithub, IoLogoLinkedin, IoLogoInstagram } from 'react-icons/io5';
+import { scrollToTarget } from '../lib/motion';
+
+const NAV_HEIGHT = 64;
+
+const navLinks = [
+  { id: 'about', label: 'About' },
+  { id: 'skills', label: 'Skills' },
+  { id: 'projects', label: 'Projects' },
+  { id: 'certificate', label: 'Certificates' },
+  { id: 'contact', label: 'Contact' },
+];
+
+const socialLinks = [
+  { label: 'LinkedIn', link: 'https://www.linkedin.com/in/jastin-lim-30a20228a/', Icon: IoLogoLinkedin },
+  { label: 'GitHub', link: 'https://github.com/JazeL2304', Icon: IoLogoGithub },
+  { label: 'Instagram', link: 'https://www.instagram.com/jast.lim/', Icon: IoLogoInstagram },
+];
+
+const linkClass =
+  'text-[13px] font-bold uppercase tracking-[0.08em] text-white no-underline transition-colors duration-150 hover:text-[#FF3300] motion-reduce:transition-none';
 
 function Footer() {
-  const scrollToSection = (id) => {
-    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+  const go = (e, id) => {
+    e.preventDefault();
+    scrollToTarget(`#${id}`, { offset: -NAV_HEIGHT });
   };
-
-  const navLinks = [
-    { id: 'home',    label: 'Work'    },
-    { id: 'about',   label: 'About'   },
-    { id: 'skills',  label: 'Skills'  },
-    { id: 'contact', label: 'Contact' },
-  ];
-
-  const socialLinks = [
-    { label: 'LINKEDIN',  link: 'https://www.linkedin.com/in/jastin-lim-30a20228a/', Icon: IoLogoLinkedin },
-    { label: 'GITHUB',    link: 'https://github.com/JazeL2304',                       Icon: IoLogoGithub   },
-    { label: 'INSTAGRAM', link: 'https://www.instagram.com/jast.lim/',               Icon: IoLogoInstagram },
-  ];
 
   return (
     <footer
-      style={{
-        background: '#000',
-        borderTop: '3px solid #FF3300',
-        padding: '24px 40px',
-      }}
+      className="overflow-hidden border-t-[3px] border-[#FF3300] bg-black px-5 pb-8 pt-16 text-white md:px-10"
+      style={{ fontFamily: "'Space Grotesk', sans-serif" }}
     >
-      <div
-        style={{
-          maxWidth: '1200px',
-          margin: '0 auto',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          flexWrap: 'wrap',
-          gap: '16px',
-        }}
-      >
-        {/* Left: Logo + Copyright */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '16px', flexWrap: 'wrap' }}>
-          <span
-            style={{
-              fontFamily: "'Space Grotesk', sans-serif",
-              fontWeight: 900,
-              fontSize: '20px',
-              color: '#fff',
-              letterSpacing: '-0.02em',
-            }}
-          >
-            JL<span style={{ color: '#FF3300' }}>.</span>
-          </span>
-          <span
-            style={{
-              fontSize: '11px',
-              color: '#555',
-              fontFamily: "'Space Grotesk', sans-serif",
-              letterSpacing: '0.02em',
-            }}
-          >
-            © 2025 JASTIN LIM. ALL RIGHTS RESERVED.
-          </span>
+      <div className="mx-auto max-w-[1440px]">
+        <div className="mb-12 grid gap-10 sm:grid-cols-2">
+          <nav aria-label="Footer">
+            <p className="m-0 mb-4 text-[11px] font-bold uppercase tracking-[0.15em] text-[#888]">/ Pages</p>
+            <ul className="m-0 flex list-none flex-col gap-3 p-0">
+              {navLinks.map((item) => (
+                <li key={item.id}>
+                  <a href={`#${item.id}`} onClick={(e) => go(e, item.id)} className={linkClass}>
+                    {item.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          <div>
+            <p className="m-0 mb-4 text-[11px] font-bold uppercase tracking-[0.15em] text-[#888]">/ Socials</p>
+            <ul className="m-0 flex list-none flex-col gap-3 p-0">
+              {socialLinks.map(({ label, link, ...s }) => {
+                const Icon = s.Icon;
+                return (
+                  <li key={label}>
+                    <a href={link} target="_blank" rel="noopener noreferrer" className={`inline-flex items-center gap-2 ${linkClass}`}>
+                      <Icon size={16} aria-hidden="true" />
+                      {label}
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
         </div>
 
-        {/* Center: Nav links */}
-        <nav style={{ display: 'flex', gap: '24px', flexWrap: 'wrap' }}>
-          {navLinks.map((item) => (
-            <button
-              key={item.id}
-              onClick={() => scrollToSection(item.id)}
-              style={{
-                background: 'none',
-                border: 'none',
-                cursor: 'pointer',
-                fontSize: '12px',
-                color: '#888',
-                fontFamily: "'Space Grotesk', sans-serif",
-                fontWeight: 500,
-                letterSpacing: '0.03em',
-                transition: 'color 0.15s',
-                padding: 0,
-              }}
-              onMouseEnter={(e) => { e.target.style.color = '#FF3300'; }}
-              onMouseLeave={(e) => { e.target.style.color = '#888'; }}
-            >
-              {item.label}
-            </button>
-          ))}
-        </nav>
+        <p
+          aria-hidden="true"
+          className="m-0 select-none text-[clamp(160px,42vw,560px)] font-black leading-[0.8] tracking-[-0.07em] text-white"
+        >
+          JL<span className="text-[#FF3300]">.</span>
+        </p>
 
-        {/* Right: Social links */}
-        <div style={{ display: 'flex', gap: '20px', alignItems: 'center' }}>
-          {socialLinks.map((social) => (
-            <a
-              key={social.label}
-              href={social.link}
-              target="_blank"
-              rel="noopener noreferrer"
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '5px',
-                color: '#888',
-                textDecoration: 'none',
-                fontSize: '12px',
-                fontFamily: "'Space Grotesk', sans-serif",
-                fontWeight: 500,
-                letterSpacing: '0.03em',
-                transition: 'color 0.15s',
-              }}
-              onMouseEnter={(e) => { e.currentTarget.style.color = '#FF3300'; }}
-              onMouseLeave={(e) => { e.currentTarget.style.color = '#888'; }}
-            >
-              <social.Icon size={13} />
-              {social.label}
-            </a>
-          ))}
+        <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t-[3px] border-[#222] pt-6 text-[11px] font-bold uppercase tracking-[0.12em] text-[#888]">
+          <span>© 2026 Jastin Lim</span>
+          <span>Tangerang, Indonesia</span>
         </div>
       </div>
     </footer>
