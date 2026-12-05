@@ -1,4 +1,5 @@
-import { useScrollAnimation } from '../hooks/useScrollAnimation';
+import { useRef } from 'react';
+import { gsap, useGSAP } from '../lib/motion';
 import {
   IoCodeSlashOutline,
   IoServerOutline,
@@ -51,149 +52,79 @@ const SKILL_COLUMNS = [
 
 function SkillRow({ name, pct }) {
   return (
-    <div style={{ marginBottom: '14px' }}>
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          marginBottom: '4px',
-        }}
-      >
-        <span
-          style={{
-            fontSize: '12px',
-            color: '#888',
-            fontFamily: "'Space Grotesk', sans-serif",
-            fontWeight: 500,
-          }}
-        >
-          {name}
-        </span>
-        <span
-          style={{
-            fontSize: '11px',
-            color: '#555',
-            fontFamily: "'Space Grotesk', sans-serif",
-          }}
-        >
-          {pct}%
-        </span>
+    <li className="mb-4 last:mb-0">
+      <div className="mb-1.5 flex justify-between text-[13px]">
+        <span className="font-bold text-white">{name}</span>
+        <span className="tabular-nums text-[#888]">{pct}%</span>
       </div>
-      <div
-        style={{
-          background: '#1a1a1a',
-          height: '4px',
-          width: '100%',
-        }}
-      >
-        <div
-          className="skill-bar-fill"
-          style={{ width: `${pct}%` }}
-        />
+      <div className="h-2.5 w-full border-2 border-[#333] bg-[#1a1a1a]">
+        <div data-bar className="h-full origin-left bg-[#FF3300]" style={{ width: `${pct}%` }} />
       </div>
-    </div>
+    </li>
   );
 }
 
 function Skills() {
-  const [headerRef, headerVisible] = useScrollAnimation(0.1);
-  const [gridRef, gridVisible] = useScrollAnimation(0.1);
+  const rootRef = useRef(null);
+
+  // Bars grow from 0 when the grid enters the viewport; untouched (already full) for reduced motion.
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+      mm.add('(prefers-reduced-motion: no-preference)', () => {
+        gsap.from('[data-bar]', {
+          scaleX: 0,
+          duration: 1.1,
+          ease: 'power3.out',
+          stagger: 0.06,
+          scrollTrigger: { trigger: '[data-skill-grid]', start: 'top 80%', once: true },
+        });
+      });
+    },
+    { scope: rootRef },
+  );
 
   return (
-    <div
-      style={{
-        background: '#0A0A0A',
-        padding: '100px 40px',
-        overflow: 'hidden',
-      }}
+    <section
+      ref={rootRef}
+      aria-labelledby="skills-title"
+      className="bg-[#0a0a0a] px-5 py-24 md:px-10 md:py-32"
+      style={{ fontFamily: "'Space Grotesk', sans-serif" }}
     >
-      <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
-        {/* Header */}
-        <div
-          ref={headerRef}
-          className={`scroll-hidden ${headerVisible ? 'animate-slide-down' : ''}`}
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'flex-start',
-            flexWrap: 'wrap',
-            gap: '16px',
-            marginBottom: '48px',
-          }}
-        >
+      <div className="mx-auto max-w-[1200px]">
+        <div className="mb-14 flex flex-wrap items-end justify-between gap-6">
           <div>
-            <div className="section-label" style={{ marginBottom: '8px' }}>/ TECH STACK</div>
+            <p className="m-0 mb-4 text-[11px] font-bold uppercase tracking-[0.15em] text-white">/ Tech stack</p>
             <h2
-              style={{
-                fontFamily: "'Space Grotesk', sans-serif",
-                fontWeight: 900,
-                fontSize: 'clamp(32px, 5vw, 48px)',
-                color: '#fff',
-                margin: 0,
-                letterSpacing: '-0.02em',
-              }}
+              id="skills-title"
+              className="m-0 text-[clamp(44px,8vw,112px)] font-black leading-[0.9] tracking-[-0.05em] text-white"
             >
-              CAPABILITIES.
+              Tools I build <span className="text-[#FF3300]">with.</span>
             </h2>
           </div>
-          <p
-            style={{
-              fontSize: '13px',
-              color: '#555',
-              fontFamily: "'Space Grotesk', sans-serif",
-              maxWidth: '260px',
-              lineHeight: 1.6,
-              marginTop: '8px',
-            }}
-          >
+          <p className="m-0 max-w-[280px] text-[14px] leading-relaxed text-[#888]">
             Constantly refining my toolset across frontend, backend, design, and beyond.
           </p>
         </div>
 
-        {/* 4-column skill grid */}
-        <div
-          ref={gridRef}
-          className={`scroll-hidden ${gridVisible ? 'animate-zoom-in' : ''}`}
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
-            gap: '24px',
-          }}
-        >
-          {SKILL_COLUMNS.map((col) => {
+        <div data-skill-grid className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          {SKILL_COLUMNS.map(({ id, label, skills, ...col }) => {
             const Icon = col.Icon;
             return (
-              <div
-                key={col.id}
-                style={{
-                  border: '2px solid #222',
-                  padding: '24px',
-                }}
-              >
-                <Icon
-                  style={{ color: '#FF3300', width: '24px', height: '24px', marginBottom: '8px' }}
-                />
-                <div
-                  style={{
-                    fontSize: '13px',
-                    fontWeight: 700,
-                    color: '#fff',
-                    marginBottom: '20px',
-                    fontFamily: "'Space Grotesk', sans-serif",
-                    letterSpacing: '0.05em',
-                  }}
-                >
-                  {col.label}
-                </div>
-                {col.skills.map((skill) => (
-                  <SkillRow key={skill.name} name={skill.name} pct={skill.pct} />
+            <div key={id} className="border-[3px] border-white bg-[#111] p-6 shadow-[6px_6px_0_#FF3300]">
+              <Icon className="mb-3 h-7 w-7 text-[#FF3300]" aria-hidden="true" />
+              <h3 className="m-0 mb-6 text-[13px] font-bold uppercase tracking-[0.12em] text-white">{label}</h3>
+              <ul className="m-0 list-none p-0">
+                {skills.map((skill) => (
+                  <SkillRow key={skill.name} {...skill} />
                 ))}
-              </div>
+              </ul>
+            </div>
             );
           })}
         </div>
       </div>
-    </div>
+    </section>
   );
 }
 
