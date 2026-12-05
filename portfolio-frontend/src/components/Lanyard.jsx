@@ -1,7 +1,15 @@
 import { useEffect, useRef, useState, memo, useMemo } from 'react';
-import { Canvas, extend, useFrame, useThree } from '@react-three/fiber';
+import { Canvas, extend, useFrame, useThree, events as pointerEvents } from '@react-three/fiber';
 import { useGLTF, useTexture, Environment, Lightformer } from '@react-three/drei';
-import { BallCollider, CuboidCollider, Physics, RigidBody, useRopeJoint, useSphericalJoint } from '@react-three/rapier';
+import {
+  BallCollider,
+  CuboidCollider,
+  Physics,
+  RigidBody,
+  interactionGroups,
+  useRopeJoint,
+  useSphericalJoint,
+} from '@react-three/rapier';
 import { MeshLineGeometry, MeshLineMaterial } from 'meshline';
 import * as THREE from 'three';
 
@@ -10,8 +18,72 @@ extend({ MeshLineGeometry, MeshLineMaterial });
 const cardGLB = '/models/card.glb';
 const lanyardTexture = '/models/lanyard.png';
 
+// The canvas reaches past its column (up to BLEED_X px each side, never past the viewport, and BLEED_BOTTOM
+// px below) so a swinging or dragged card is never cut off. Events still come from the column only.
+const BLEED_X = 120;
+const BLEED_BOTTOM = 110;
+// Card collider half size (matches the card mesh) and a little room for the clip and tilt.
+const CARD_HALF = { x: 0.8, y: 1.125 };
+const EDGE = 0.15;
+const ROPE = 1.5; // length of each of the three rope segments and of the card's top joint
+
+// Collision groups: rope beads (0) and card (1) as before; the invisible walls (2) only stop the card.
+const BEAD_GROUPS = interactionGroups(0, [0, 1]);
+const CARD_GROUPS = interactionGroups(1, [0, 1, 2]);
+const WALL_GROUPS = interactionGroups(2, [1]);
+
+// Pointer position relative to the (wider) canvas, though events are read from the column.
+const canvasEvents = (store) => ({
+  ...pointerEvents(store),
+  compute(event, state) {
+    const r = state.gl.domElement.getBoundingClientRect();
+    state.pointer.set(((event.clientX - r.left) / r.width) * 2 - 1, -((event.clientY - r.top) / r.height) * 2 + 1);
+    state.raycaster.setFromCamera(state.pointer, state.camera);
+  },
+});
+
+// Four fixed walls on the visible edges of the canvas (world units at z = 0).
+function Walls({ bounds }) {
+  const { halfW, halfH } = bounds;
+  const t = 0.5;
+  const far = 50;
+  return (
+    <RigidBody type="fixed" colliders={false}>
+      <CuboidCollider args={[t, far, t * 4]} position={[-(halfW - EDGE) - t, 0, 0]} collisionGroups={WALL_GROUPS} />
+      <CuboidCollider args={[t, far, t * 4]} position={[halfW - EDGE + t, 0, 0]} collisionGroups={WALL_GROUPS} />
+      <CuboidCollider args={[far, t, t * 4]} position={[0, -(halfH - EDGE) - t, 0]} collisionGroups={WALL_GROUPS} />
+      <CuboidCollider args={[far, t, t * 4]} position={[0, halfH - EDGE + t, 0]} collisionGroups={WALL_GROUPS} />
+    </RigidBody>
+  );
+}
+
+// Keeps the card the same on-screen size as before the bleed: the camera backs off in proportion to the
+// extra canvas height. Reports the visible half size at z = 0 so walls and drag limits follow resizes.
+function Scene({ baseZ, fov, columnHeight, gravity, isVisible, isMobile }) {
+  const { camera, size } = useThree();
+  const [bounds, setBounds] = useState(null);
+
+  useEffect(() => {
+    if (!size.height || !columnHeight) return;
+    const z = baseZ * (size.height / columnHeight);
+    camera.position.set(0, 0, z);
+    camera.updateProjectionMatrix();
+    const halfH = z * Math.tan(THREE.MathUtils.degToRad(fov / 2));
+    const halfW = halfH * (size.width / size.height);
+    setBounds({ halfW: Math.round(halfW * 1000) / 1000, halfH: Math.round(halfH * 1000) / 1000 });
+  }, [camera, size.width, size.height, baseZ, fov, columnHeight]);
+
+  if (!bounds) return null;
+  return (
+    <Physics gravity={gravity} timeStep={1 / 60} colliders="hull" paused={!isVisible}>
+      <Walls key={`${bounds.halfW}x${bounds.halfH}`} bounds={bounds} />
+      <Band isMobile={isMobile} bounds={bounds} />
+    </Physics>
+  );
+}
+
 // Optimized Band component
-const Band = memo(function Band({ maxSpeed = 80, minSpeed = 20, isMobile = false }) {
+const Band = memo(function Band({ maxSpeed = 80, minSpeed = 20, isMobile = false, bounds }) {
   const band = useRef();
   const fixed = useRef();
   const j1 = useRef();
@@ -21,8 +93,6 @@ const Band = memo(function Band({ maxSpeed = 80, minSpeed = 20, isMobile = false
   
   const ang = useMemo(() => new THREE.Vector3(), []);
   const rot = useMemo(() => new THREE.Vector3(), []);
-  
-  const { viewport } = useThree();
   
   const segmentProps = useMemo(() => ({ 
     type: 'dynamic', 
@@ -48,16 +118,19 @@ const Band = memo(function Band({ maxSpeed = 80, minSpeed = 20, isMobile = false
   const [dragged, setDrag] = useState(false);
   const [hovered, setHover] = useState(false);
 
-  // Centered fixed point position for all devices
-  const fixedPosition = useMemo(() => 
-    [0, 4, 0],
-    []
-  );
+  // The strap hangs from the top centre of the canvas, just above its edge; the card hangs straight below.
+  const [fixedPosition] = useState(() => [0, bounds.halfH + 0.1, 0]);
 
-  useRopeJoint(fixed, j1, [[0, 0, 0], [0, 0, 0], 1.5]);
-  useRopeJoint(j1, j2, [[0, 0, 0], [0, 0, 0], 1.5]);
-  useRopeJoint(j2, j3, [[0, 0, 0], [0, 0, 0], 1.5]);
-  useSphericalJoint(j3, card, [[0, 0, 0], [0, 1.5, 0]]);
+  // Keep the anchor on the top edge when the canvas is resized.
+  useEffect(() => {
+    fixed.current?.setTranslation({ x: 0, y: bounds.halfH + 0.1, z: 0 }, true);
+    [card, j1, j2, j3].forEach((ref) => ref.current?.wakeUp());
+  }, [bounds.halfH]);
+
+  useRopeJoint(fixed, j1, [[0, 0, 0], [0, 0, 0], ROPE]);
+  useRopeJoint(j1, j2, [[0, 0, 0], [0, 0, 0], ROPE]);
+  useRopeJoint(j2, j3, [[0, 0, 0], [0, 0, 0], ROPE]);
+  useSphericalJoint(j3, card, [[0, 0, 0], [0, ROPE, 0]]);
 
   useEffect(() => {
     if (hovered) {
@@ -69,16 +142,16 @@ const Band = memo(function Band({ maxSpeed = 80, minSpeed = 20, isMobile = false
   // Optimized frame update
   useFrame((state, delta) => {
     if (dragged && card.current) {
-      const x = (state.pointer.x * viewport.width) / 2;
-      const y = (state.pointer.y * viewport.height) / 2;
-      
+      // Follow the pointer, but keep the whole card inside the canvas (positions are relative to the group).
+      const maxX = bounds.halfW - CARD_HALF.x - EDGE;
+      const maxY = bounds.halfH - CARD_HALF.y - EDGE - 0.3;
+      const x = THREE.MathUtils.clamp(state.pointer.x * bounds.halfW, -maxX, maxX);
+      const y = THREE.MathUtils.clamp(state.pointer.y * bounds.halfH, -maxY, maxY);
+
       [card, j1, j2, j3, fixed].forEach(ref => ref.current?.wakeUp());
-      
-      card.current.setNextKinematicTranslation({ 
-        x: x,
-        y: y,
-        z: 0
-      });
+
+      // Rapier translations are in world space (the group offset only places bodies at creation).
+      card.current.setNextKinematicTranslation({ x, y, z: 0 });
     }
     
     if (fixed.current) {
@@ -145,24 +218,25 @@ const Band = memo(function Band({ maxSpeed = 80, minSpeed = 20, isMobile = false
     <>
       <group position={fixedPosition}>
         <RigidBody ref={fixed} {...segmentProps} type="fixed" />
-        <RigidBody position={[0.5, 0, 0]} ref={j1} {...segmentProps}>
-          <BallCollider args={[0.1]} />
+        <RigidBody position={[0, -ROPE, 0]} ref={j1} {...segmentProps}>
+          <BallCollider args={[0.1]} collisionGroups={BEAD_GROUPS} />
         </RigidBody>
-        <RigidBody position={[1, 0, 0]} ref={j2} {...segmentProps}>
-          <BallCollider args={[0.1]} />
+        <RigidBody position={[0, -ROPE * 2, 0]} ref={j2} {...segmentProps}>
+          <BallCollider args={[0.1]} collisionGroups={BEAD_GROUPS} />
         </RigidBody>
-        <RigidBody position={[1.5, 0, 0]} ref={j3} {...segmentProps}>
-          <BallCollider args={[0.1]} />
+        <RigidBody position={[0, -ROPE * 3, 0]} ref={j3} {...segmentProps}>
+          <BallCollider args={[0.1]} collisionGroups={BEAD_GROUPS} />
         </RigidBody>
-        <RigidBody 
-          position={[2, 0, 0]} 
-          ref={card} 
-          {...segmentProps} 
+        <RigidBody
+          position={[0, -ROPE * 4, 0]}
+          ref={card}
+          {...segmentProps}
           type={dragged ? 'kinematicPosition' : 'dynamic'}
           linearDamping={4}
           angularDamping={4}
+          ccd
         >
-          <CuboidCollider args={[0.8, 1.125, 0.01]} />
+          <CuboidCollider args={[CARD_HALF.x, CARD_HALF.y, 0.01]} collisionGroups={CARD_GROUPS} />
           <group
             scale={2.25}
             position={[0, -1.2, -0.05]}
@@ -209,7 +283,30 @@ export default function Lanyard({
 }) {
   const [isVisible, setIsVisible] = useState(true);
   const [isMobile, setIsMobile] = useState(false);
-  const canvasRef = useRef(null);
+  const [frame, setFrame] = useState(null);
+  const hostRef = useRef(null);
+
+  // Bleed as far as BLEED_X allows without leaving the viewport (body clips horizontal overflow).
+  useEffect(() => {
+    const host = hostRef.current;
+    const measure = () => {
+      const r = host.getBoundingClientRect();
+      const vw = document.documentElement.clientWidth;
+      setFrame({
+        left: Math.round(Math.max(0, Math.min(BLEED_X, r.left))),
+        right: Math.round(Math.max(0, Math.min(BLEED_X, vw - r.right))),
+        height: Math.round(r.height),
+      });
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(host);
+    window.addEventListener('resize', measure);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener('resize', measure);
+    };
+  }, []);
 
   useEffect(() => {
     // Check if mobile
@@ -229,8 +326,7 @@ export default function Lanyard({
       { rootMargin: '200px', threshold: 0 }
     );
 
-    const canvas = canvasRef.current;
-    if (canvas) observer.observe(canvas);
+    observer.observe(hostRef.current);
 
     return () => {
       observer.disconnect();
@@ -239,8 +335,11 @@ export default function Lanyard({
   }, []);
 
   return (
+    <div ref={hostRef} className="absolute inset-0">
+    {frame && (
     <Canvas
-      ref={canvasRef}
+      eventSource={hostRef}
+      events={canvasEvents}
       camera={{ position: position, fov: fov }}
       gl={{ 
         alpha: transparent,
@@ -254,28 +353,30 @@ export default function Lanyard({
         gl.shadowMap.enabled = false;
         gl.physicallyCorrectLights = false;
       }}
-      style={{ 
+      style={{
         position: 'absolute',
         top: 0,
-        left: 0,
-        width: '100%',
-        height: '100%',
-        zIndex: 1
+        left: -frame.left,
+        right: -frame.right,
+        bottom: -BLEED_BOTTOM,
+        width: 'auto',
+        height: 'auto',
+        zIndex: 1,
+        pointerEvents: 'none',
       }}
       frameloop={isVisible ? "always" : "demand"}
       dpr={[1, 2]}
       performance={{ min: 0.5 }}
     >
       <ambientLight intensity={Math.PI} />
-      <Physics 
-        gravity={gravity} 
-        timeStep={1 / 60}
-        iterations={20}
-        colliders="hull"
-        paused={!isVisible}
-      >
-        <Band isMobile={isMobile} />
-      </Physics>
+      <Scene
+        baseZ={position[2]}
+        fov={fov}
+        columnHeight={frame.height}
+        gravity={gravity}
+        isVisible={isVisible}
+        isMobile={isMobile}
+      />
       <Environment blur={0.75}>
         <Lightformer
           intensity={2}
@@ -307,6 +408,8 @@ export default function Lanyard({
         />
       </Environment>
     </Canvas>
+    )}
+    </div>
   );
 }
 
