@@ -10,10 +10,13 @@ import Footer from './components/Footer';
 import MarqueeTicker from './components/MarqueeTicker';
 import LoadingAnimation from './components/LoadingAnimation';
 import CustomCursor from './components/CustomCursor';
+import { useSmoothScroll } from './lib/motion';
 
 function App() {
   const [isExiting, setIsExiting] = useState(false);
   const [isFinished, setIsFinished] = useState(false);
+
+  useSmoothScroll(isFinished);
 
   const handleLoadingComplete = useCallback(() => {
     setIsExiting(true);
