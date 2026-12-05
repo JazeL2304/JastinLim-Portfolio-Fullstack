@@ -1,15 +1,10 @@
-import { useState, useEffect } from 'react';
-import { useScrollAnimation } from '../hooks/useScrollAnimation';
+import { useState } from 'react';
 import {
   IoCloseOutline,
-  IoChevronBackOutline,
   IoChevronForwardOutline,
   IoRibbonOutline,
 } from 'react-icons/io5';
 import { certificates } from '../data/certificates';
-
-
-
 
 // ─── Detail Modal ──────────────────────────────────────────────────
 function CertModal({ cert, onClose }) {
@@ -110,300 +105,154 @@ function CertModal({ cert, onClose }) {
   );
 }
 
-// ─── Nav Button ────────────────────────────────────────────────────
-function NavBtn({ onClick, disabled, children }) {
-  return (
-    <button
-      onClick={onClick}
-      disabled={disabled}
-      style={{
-        width: '44px', height: '44px',
-        background: disabled ? '#ddd' : '#000',
-        border: `3px solid ${disabled ? '#ccc' : '#000'}`,
-        boxShadow: disabled ? 'none' : '3px 3px 0 #000',
-        cursor: disabled ? 'not-allowed' : 'pointer',
-        display: 'flex', alignItems: 'center', justifyContent: 'center',
-        transition: 'all 0.15s', flexShrink: 0,
-      }}
-      onMouseEnter={(e) => { if (!disabled) { e.currentTarget.style.background = '#FF3300'; e.currentTarget.style.borderColor = '#FF3300'; } }}
-      onMouseLeave={(e) => { if (!disabled) { e.currentTarget.style.background = '#000'; e.currentTarget.style.borderColor = '#000'; } }}
-    >
-      {children}
-    </button>
-  );
+// ─── Issuer folders ────────────────────────────────────────────────
+const MONTHS = ['januari', 'februari', 'maret', 'april', 'mei', 'juni', 'juli', 'agustus', 'september', 'oktober', 'november', 'desember'];
+const dateKey = (d) => {
+  const [month, year] = d.toLowerCase().split(' ');
+  return Number(year) * 12 + MONTHS.indexOf(month);
+};
+
+// One group per issuer, biggest first; dates stay in the data's own wording.
+function groupByIssuer(list) {
+  const groups = new Map();
+  list.forEach((c) => {
+    if (!groups.has(c.issuer)) groups.set(c.issuer, []);
+    groups.get(c.issuer).push(c);
+  });
+  return [...groups.entries()]
+    .map(([issuer, certs]) => {
+      const sorted = [...certs].sort((a, b) => dateKey(a.date) - dateKey(b.date));
+      const first = sorted[0].date;
+      const last = sorted[sorted.length - 1].date;
+      return { issuer, certs: sorted, range: first === last ? first : `${first} – ${last}` };
+    })
+    .sort((a, b) => b.certs.length - a.certs.length);
 }
 
-// ─── Certificate Card ───────────────────────────────────────────────
-function CertCard({ cert, onClick }) {
-  const [hovered, setHovered] = useState(false);
+const ISSUERS = groupByIssuer(certificates);
 
+const motionEase = 'transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none';
+// Resting tilt and hover spread for up to three papers.
+const PAPER_POSE = [
+  '-rotate-[5deg] -translate-x-3 motion-safe:group-hover:-translate-x-10 motion-safe:group-hover:-translate-y-8 motion-safe:group-hover:-rotate-[12deg]',
+  'rotate-[1deg] motion-safe:group-hover:-translate-y-12 motion-safe:group-hover:rotate-0',
+  'rotate-[6deg] translate-x-3 motion-safe:group-hover:translate-x-10 motion-safe:group-hover:-translate-y-8 motion-safe:group-hover:rotate-[12deg]',
+];
+
+function IssuerFolder({ group, open, onToggle }) {
+  const papers = group.certs.slice(0, 3);
   return (
-    <div
-      onClick={() => onClick(cert)}
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-      style={{
-        border: `3px solid ${hovered ? '#FF3300' : '#000'}`,
-        boxShadow: hovered ? '2px 2px 0 #000' : '5px 5px 0 #000',
-        transform: hovered ? 'translate(3px, 3px)' : 'none',
-        cursor: 'pointer',
-        overflow: 'hidden',
-        background: '#fff',
-        transition: 'all 0.18s ease',
-        position: 'relative',
-        height: '300px',
-        display: 'flex',
-        flexDirection: 'column',
-      }}
+    <button
+      type="button"
+      onClick={onToggle}
+      aria-expanded={open}
+      aria-controls="issuer-certificates"
+      className="group relative block h-[360px] w-full cursor-pointer bg-transparent p-0 text-left focus-visible:outline-[3px] focus-visible:outline-offset-4 focus-visible:outline-black"
     >
-      {/* Image container */}
-      <div style={{ position: 'relative', borderBottom: '3px solid #000', overflow: 'hidden', height: '200px', flexShrink: 0 }}>
-        <img
-          src={cert.image}
-          alt={cert.title}
-          loading="eager"
-          decoding="async"
-          style={{
-            width: '100%',
-            height: '100%',
-            display: 'block',
-            objectFit: 'cover',
-            transition: 'transform 0.4s ease',
-            transform: hovered ? 'scale(1.04)' : 'scale(1)',
-          }}
-        />
+      <span className="absolute left-0 top-0 flex h-10 items-center border-[3px] border-b-0 border-black bg-black px-4 text-[11px] font-bold uppercase tracking-[0.12em] text-white">
+        {group.certs.length} {group.certs.length === 1 ? 'certificate' : 'certificates'}
+      </span>
+      <span className="absolute inset-x-0 bottom-0 top-[37px] block border-[3px] border-black bg-black shadow-[6px_6px_0_#000]" />
 
-        {/* Hover overlay — slides up from bottom */}
-        <div
-          style={{
-            position: 'absolute',
-            bottom: 0,
-            left: 0,
-            right: 0,
-            background: 'rgba(0,0,0,0.82)',
-            padding: '12px 14px',
-            transform: hovered ? 'translateY(0)' : 'translateY(100%)',
-            transition: 'transform 0.3s ease',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '8px',
-          }}
+      {papers.map((c, i) => (
+        <span
+          key={c.id}
+          className={`absolute inset-x-10 top-[60px] block h-[170px] border-[3px] border-black bg-white p-3 ${motionEase} ${PAPER_POSE[papers.length === 2 ? i * 2 : i]}`}
+          style={{ zIndex: 10 + i }}
         >
-          <IoRibbonOutline size={14} color="#FF3300" />
-          <span style={{
-            fontFamily: "'Space Grotesk', sans-serif",
-            fontSize: '12px', color: '#fff', fontWeight: 700,
-            letterSpacing: '0.04em',
-          }}>
-            CLICK TO VIEW DETAILS
-          </span>
-        </div>
-      </div>
+          <span className="line-clamp-2 text-[11px] font-bold uppercase leading-snug tracking-[0.04em] text-black">{c.title}</span>
+          <span className="mt-3 block h-1.5 w-3/4 bg-[#f5f5f5]" />
+          <span className="mt-2 block h-1.5 w-1/2 bg-[#f5f5f5]" />
+        </span>
+      ))}
 
-      {/* Info */}
-      <div style={{ padding: '14px 16px', flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', overflow: 'hidden' }}>
-        <h3 style={{
-          fontFamily: "'Space Grotesk', sans-serif",
-          fontWeight: 700, fontSize: '14px',
-          color: '#000', margin: 0,
-          height: '38px', lineHeight: '1.35',
-          display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden',
-        }}>
-          {cert.title}
-        </h3>
-        <div style={{ display: 'flex', gap: '12px', alignItems: 'center', height: '20px' }}>
-          <span style={{
-            fontSize: '12px', color: '#555',
-            fontFamily: "'Space Grotesk', sans-serif", fontWeight: 500,
-          }}>
-            {cert.issuer}
-          </span>
-          <span style={{ fontSize: '11px', color: '#888', fontFamily: "'Space Grotesk', sans-serif" }}>
-            {cert.date}
-          </span>
-        </div>
-      </div>
-    </div>
+      <span
+        className={`absolute inset-x-0 bottom-0 z-20 flex h-[170px] flex-col justify-end border-[3px] border-black p-5 ${
+          open ? 'bg-black text-white' : 'bg-[#FF3300] text-black'
+        } transition-colors duration-150 motion-reduce:transition-none`}
+      >
+        <span className="text-[clamp(32px,4vw,48px)] font-black leading-[0.9] tracking-[-0.04em]">{group.issuer}</span>
+        <span className="mt-2 text-[11px] font-bold uppercase tracking-[0.12em]">{group.range}</span>
+      </span>
+    </button>
   );
 }
 
 // ─── Main Component ────────────────────────────────────────────────
 function Certificate() {
   const [selectedCert, setSelectedCert] = useState(null);
-  const [startIdx, setStartIdx] = useState(0);
-  const [visibleItems, setVisibleItems] = useState(3);
-  const [isPaused, setIsPaused] = useState(false);
-
-  useEffect(() => {
-    const handleResize = () => {
-      if (window.innerWidth < 768) {
-        setVisibleItems(1);
-      } else if (window.innerWidth < 1024) {
-        setVisibleItems(2);
-      } else {
-        setVisibleItems(3);
-      }
-    };
-    handleResize();
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
-  }, []);
-
-  const totalCerts = certificates.length;
-  const maxStart = Math.max(0, totalCerts - visibleItems);
-
-  useEffect(() => {
-    if (isPaused) return;
-    const timer = setInterval(() => {
-      setStartIdx((prev) => (prev >= maxStart ? 0 : prev + 1));
-    }, 7000);
-    return () => clearInterval(timer);
-  }, [maxStart, isPaused]);
-
-  // Preload all certificate images into memory to eliminate delay
-  useEffect(() => {
-    certificates.forEach((c) => {
-      if (c.image) {
-        const img = new Image();
-        img.src = c.image;
-      }
-    });
-  }, []);
-
-  const [headerRef, headerVisible] = useScrollAnimation(0.1);
-  const [bodyRef, bodyVisible] = useScrollAnimation(0.1);
-  const [statsRef, statsVisible] = useScrollAnimation(0.2);
-
-  const uniqueIssuers = [...new Set(certificates.map((c) => c.issuer))].length;
-
-  const stats = [
-    { label: 'CERTIFICATES', value: totalCerts },
-    { label: 'ISSUERS',      value: uniqueIssuers },
-    { label: 'CATEGORIES',   value: 2 },
-  ];
-
-  const canPrev = startIdx > 0;
-  const canNext = startIdx < maxStart;
+  const [openIssuer, setOpenIssuer] = useState(null);
+  const openGroup = ISSUERS.find((g) => g.issuer === openIssuer);
 
   return (
-    <div style={{ background: '#F5F5F5', padding: '100px 40px', overflow: 'hidden' }}>
+    <section
+      aria-labelledby="certificates-title"
+      className="bg-white px-5 py-24 md:px-10 md:py-32"
+      style={{ fontFamily: "'Space Grotesk', sans-serif" }}
+    >
       <CertModal cert={selectedCert} onClose={() => setSelectedCert(null)} />
 
-      <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
-
-        {/* ── Header row with nav buttons ── */}
-        <div
-          ref={headerRef}
-          className={`scroll-hidden ${headerVisible ? 'animate-slide-down' : ''}`}
-          style={{
-            display: 'flex', justifyContent: 'space-between',
-            alignItems: 'flex-end', flexWrap: 'wrap',
-            gap: '16px', marginBottom: '40px',
-          }}
-        >
+      <div className="mx-auto max-w-[1200px]">
+        <div className="mb-16 flex flex-wrap items-end justify-between gap-6">
           <div>
-            <div className="section-label" style={{ marginBottom: '12px' }}>/ CREDENTIALS</div>
-            <h2 style={{
-              fontFamily: "'Space Grotesk', sans-serif",
-              fontWeight: 900, fontSize: 'clamp(32px, 5vw, 48px)',
-              color: '#000', margin: 0, letterSpacing: '-0.02em',
-            }}>
-              CREDENTIALS.
+            <p className="m-0 mb-4 text-[11px] font-bold uppercase tracking-[0.15em] text-black">/ Certificates</p>
+            <h2 id="certificates-title" className="m-0 text-[clamp(44px,8vw,112px)] font-black leading-[0.9] tracking-[-0.05em] text-black">
+              Credentials<span className="text-[#FF3300]">.</span>
             </h2>
           </div>
-
-          <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-            <span style={{
-              fontSize: '12px', color: '#888',
-              fontFamily: "'Space Grotesk', sans-serif", fontWeight: 500, marginRight: '8px',
-            }}>
-              {startIdx + 1} – {Math.min(startIdx + visibleItems, totalCerts)} / {totalCerts}
-            </span>
-            <NavBtn onClick={() => setStartIdx((i) => Math.max(0, i - 1))} disabled={!canPrev}>
-              <IoChevronBackOutline size={18} color={canPrev ? '#fff' : '#aaa'} />
-            </NavBtn>
-            <NavBtn onClick={() => setStartIdx((i) => Math.min(maxStart, i + 1))} disabled={!canNext}>
-              <IoChevronForwardOutline size={18} color={canNext ? '#fff' : '#aaa'} />
-            </NavBtn>
-          </div>
+          <p className="m-0 max-w-[280px] text-[14px] leading-relaxed text-[#555]">
+            {certificates.length} certificates from {ISSUERS.length} issuers. Open a folder to see them.
+          </p>
         </div>
 
-        {/* ── Certificates sliding carousel track ── */}
-        <div
-          ref={bodyRef}
-          className={`scroll-hidden ${bodyVisible ? 'animate-zoom-in' : ''}`}
-          style={{ marginBottom: '64px', overflow: 'hidden', width: '100%', position: 'relative' }}
-          onMouseEnter={() => setIsPaused(true)}
-          onMouseLeave={() => setIsPaused(false)}
-        >
-          <div
-            className="projects-track"
-            style={{
-              transform: `translateX(calc(-${startIdx} * (100% + 24px) / ${visibleItems}))`,
-            }}
-          >
-            {certificates.map((cert) => (
-              <div
-                key={cert.id}
-                style={{
-                  flex: `0 0 calc((100% - ${(visibleItems - 1) * 24}px) / ${visibleItems})`,
-                  minWidth: 0,
-                  display: 'flex',
-                  flexDirection: 'column',
-                }}
-              >
-                <CertCard cert={cert} onClick={setSelectedCert} />
-              </div>
-            ))}
-          </div>
+        <div className="grid gap-10 pt-6 md:grid-cols-3 md:gap-8">
+          {ISSUERS.map((g) => (
+            <IssuerFolder
+              key={g.issuer}
+              group={g}
+              open={openIssuer === g.issuer}
+              onToggle={() => setOpenIssuer((cur) => (cur === g.issuer ? null : g.issuer))}
+            />
+          ))}
+        </div>
 
-          {/* Dot indicators */}
-          {maxStart > 0 && (
-            <div style={{ display: 'flex', gap: '6px', marginTop: '24px', justifyContent: 'center' }}>
-              {Array.from({ length: maxStart + 1 }).map((_, i) => (
+        <div id="issuer-certificates" aria-live="polite">
+          {openGroup && (
+            <div className="mt-12 border-[3px] border-black bg-white shadow-[8px_8px_0_#000]">
+              <div className="flex items-center justify-between border-b-[3px] border-black bg-black px-5 py-3 text-white">
+                <h3 className="m-0 text-[13px] font-bold uppercase tracking-[0.12em]">
+                  {openGroup.issuer} / {openGroup.certs.length}
+                </h3>
                 <button
-                  key={i}
-                  onClick={() => setStartIdx(i)}
-                  style={{
-                    width: i === startIdx ? '24px' : '8px', height: '8px',
-                    background: i === startIdx ? '#FF3300' : '#ccc',
-                    border: 'none', cursor: 'pointer', transition: 'all 0.25s ease', padding: 0,
-                  }}
-                />
-              ))}
+                  type="button"
+                  onClick={() => setOpenIssuer(null)}
+                  aria-label="Close list"
+                  className="flex cursor-pointer items-center bg-transparent p-1 text-white hover:text-[#FF3300]"
+                >
+                  <IoCloseOutline size={22} />
+                </button>
+              </div>
+              <ul className="m-0 list-none p-0">
+                {openGroup.certs.map((c) => (
+                  <li key={c.id} className="border-b-2 border-[#eee] last:border-b-0">
+                    <button
+                      type="button"
+                      onClick={() => setSelectedCert(c)}
+                      className="flex w-full cursor-pointer items-center gap-4 bg-white px-5 py-4 text-left transition-colors duration-150 hover:bg-[#f5f5f5] motion-reduce:transition-none"
+                    >
+                      <IoRibbonOutline size={20} className="shrink-0 text-[#CC2900]" aria-hidden="true" />
+                      <span className="flex-1 text-[15px] font-bold text-black">{c.title}</span>
+                      <span className="hidden text-[11px] font-bold uppercase tracking-[0.1em] text-[#555] sm:block">{c.date}</span>
+                      <IoChevronForwardOutline size={18} className="shrink-0 text-black" aria-hidden="true" />
+                    </button>
+                  </li>
+                ))}
+              </ul>
             </div>
           )}
         </div>
-
-        {/* ── Stats row ── */}
-        <div
-          ref={statsRef}
-          className={`scroll-hidden ${statsVisible ? 'animate-fade-in delay-200' : ''}`}
-          style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '16px' }}
-        >
-          {stats.map((stat) => (
-            <div key={stat.label} style={{
-              background: '#000', border: '3px solid #000',
-              padding: '32px 16px', textAlign: 'center',
-            }}>
-              <div style={{
-                fontFamily: "'Space Grotesk', sans-serif",
-                fontWeight: 900, fontSize: '48px', color: '#fff',
-                lineHeight: 1, marginBottom: '8px',
-              }}>
-                {stat.value}
-              </div>
-              <div style={{
-                fontSize: '11px', fontWeight: 700, color: '#FF3300',
-                letterSpacing: '0.1em', fontFamily: "'Space Grotesk', sans-serif",
-              }}>
-                {stat.label}
-              </div>
-            </div>
-          ))}
-        </div>
       </div>
-    </div>
+    </section>
   );
 }
 
