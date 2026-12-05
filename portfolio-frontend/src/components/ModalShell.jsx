@@ -1,5 +1,34 @@
-import { useLayoutEffect, useRef, useState } from 'react';
-import { gsap, prefersReducedMotion } from '../lib/motion';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { gsap, getLenis, prefersReducedMotion } from '../lib/motion';
+
+// Counted, so a modal opening while another is still playing its exit keeps the page locked.
+let locks = 0;
+let saved = null;
+
+function lockPageScroll() {
+  locks += 1;
+  if (locks > 1) return;
+  const html = document.documentElement;
+  const { body } = document;
+  const gutter = window.innerWidth - html.clientWidth;
+  saved = { html: html.style.overflow, body: body.style.overflow, pad: body.style.paddingRight };
+  getLenis()?.stop();
+  html.style.overflow = 'hidden';
+  body.style.overflow = 'hidden';
+  if (gutter > 0) body.style.paddingRight = `${gutter}px`;
+}
+
+function unlockPageScroll() {
+  locks = Math.max(0, locks - 1);
+  if (locks > 0 || !saved) return;
+  const html = document.documentElement;
+  const { body } = document;
+  html.style.overflow = saved.html;
+  body.style.overflow = saved.body;
+  body.style.paddingRight = saved.pad;
+  saved = null;
+  getLenis()?.start();
+}
 
 // Overlay for every modal. `data` non-null = open; render(data) draws the panel.
 // The last data stays rendered while the exit plays, then the modal unmounts.
@@ -12,6 +41,28 @@ function ModalShell({ data, onClose, render, zIndex = 9999, backdrop = 'rgba(0,0
 
   const backdropRef = useRef(null);
   const panelRef = useRef(null);
+  const mounted = shown != null;
+
+  // While mounted: page scroll is frozen (Lenis stopped, html/body locked).
+  useEffect(() => {
+    if (!mounted) return undefined;
+    lockPageScroll();
+    return unlockPageScroll;
+  }, [mounted]);
+
+  // Esc closes, like the X button and the backdrop.
+  const closeRef = useRef(onClose);
+  useEffect(() => {
+    closeRef.current = onClose;
+  });
+  useEffect(() => {
+    if (!open) return undefined;
+    const onKey = (e) => {
+      if (e.key === 'Escape') closeRef.current();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open]);
 
   useLayoutEffect(() => {
     if (shown == null) return undefined;
@@ -45,6 +96,7 @@ function ModalShell({ data, onClose, render, zIndex = 9999, backdrop = 'rgba(0,0
     <div
       role="dialog"
       aria-modal="true"
+      data-lenis-prevent
       aria-label={label}
       className="fixed inset-0 flex items-center justify-center p-5"
       style={{ zIndex }}

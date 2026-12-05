@@ -89,6 +89,7 @@ const ProjectDetailModal = memo(function ProjectDetailModal({ project, onClose, 
   return (
     <ModalShell data={project} onClose={onClose} label="Project details" render={(project) => (
       <div
+        data-lenis-prevent
         style={{
           background: '#fff',
           border: '3px solid #000',
@@ -97,6 +98,7 @@ const ProjectDetailModal = memo(function ProjectDetailModal({ project, onClose, 
           maxWidth: '600px',
           maxHeight: '90vh',
           overflowY: 'auto',
+          overscrollBehavior: 'contain',
           position: 'relative',
         }}
       >

@@ -16,6 +16,7 @@ function CertModal({ cert, onClose }) {
   return (
     <ModalShell data={cert} onClose={onClose} label="Certificate details" render={(cert) => (
       <div
+        data-lenis-prevent
         style={{
           background: '#fff',
           border: '3px solid #000',
@@ -24,6 +25,7 @@ function CertModal({ cert, onClose }) {
           maxWidth: '560px',
           maxHeight: '90vh',
           overflowY: 'auto',
+          overscrollBehavior: 'contain',
           position: 'relative',
         }}
       >
