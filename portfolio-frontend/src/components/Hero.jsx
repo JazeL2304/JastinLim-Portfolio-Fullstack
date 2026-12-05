@@ -17,11 +17,6 @@ const CARD_END = {
   mobile: { scale: 0.86, insetX: 0.03, insetY: 0.08 },
 };
 
-const dotPattern = {
-  backgroundColor: '#fff',
-  backgroundImage: 'radial-gradient(#d4d4d4 1.2px, transparent 1.2px)',
-  backgroundSize: '22px 22px',
-};
 
 const giantWord =
   'm-0 block font-black uppercase leading-[0.86] tracking-[-0.05em] select-none ' +
@@ -123,7 +118,7 @@ function Hero() {
   );
 
   return (
-    <div ref={pinRef} className="relative overflow-hidden" style={dotPattern}>
+    <div ref={pinRef} className="dot-grid relative overflow-hidden">
       <section
         ref={sectionRef}
         aria-labelledby="hero-title"

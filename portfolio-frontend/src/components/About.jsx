@@ -1,363 +1,189 @@
 import React from 'react';
-import { useScrollAnimation } from '../hooks/useScrollAnimation';
 import myPhoto from '../assets/photo/FOTO_JASTIN_1.webp';
-import { IoLogoGithub, IoBriefcaseOutline, IoSchoolOutline, IoOpenOutline } from 'react-icons/io5';
+import worklightLogo from '../assets/logo/worklight.png';
+import iknowyouLogo from '../assets/logo/iknowyou.png';
+import folksLogo from '../assets/logo/folks.png';
+import umnLogo from '../assets/logo/umn.png';
+import { IoLogoGithub, IoOpenOutline } from 'react-icons/io5';
 import { GitHubCalendar } from 'react-github-calendar';
 import { Tooltip as ReactTooltip } from 'react-tooltip';
 import 'react-tooltip/dist/react-tooltip.css';
+import AboutIntro from './AboutIntro';
+
+const GITHUB_URL = 'https://github.com/JazeL2304';
+
+const label = 'm-0 text-[11px] font-bold uppercase tracking-[0.15em] text-black';
+
+const facts = [
+  { label: 'Location', value: 'Tangerang, ID' },
+  { label: 'Education', value: 'Universitas Multimedia Nusantara' },
+  { label: 'Status', value: 'Open to work', status: true },
+  { label: 'Experience', value: 'Web developer at I Know You, freelance at Worklight' },
+];
+
+const interests = ['WEB ENTHUSIAST', 'UI/UX DESIGN', 'AI TOOLS', 'PROBLEM SOLVING', 'CODING'];
+
+const timeline = [
+  {
+    title: 'Freelance Developer',
+    org: 'PT Jadilah Terang Indonesia (Worklight)',
+    period: 'Nov 2026 – Present',
+    desc: 'Building the operations and integration modules of an internal ERP system with Laravel, PHP and MariaDB.',
+    logo: worklightLogo,
+    active: true,
+  },
+  {
+    title: 'Web Developer',
+    org: 'I Know You (PT Aku Fitra Padamu)',
+    period: 'Aug 2026 – Dec 2026',
+    desc: 'Frontend for Rumah Keluarga IKY, a family edutech platform with quizzes, certificates and a rank system. Next.js, React and Tailwind CSS.',
+    logo: iknowyouLogo,
+  },
+  {
+    title: 'Fullstack Developer Intern',
+    org: 'PT. Folks Global Group',
+    period: '2026',
+    desc: 'Building and maintaining full-stack web applications. Collaborating with cross-functional teams to design, develop, and deploy scalable solutions for enterprise clients.',
+    logo: folksLogo,
+  },
+  {
+    title: 'Computer Science',
+    org: 'Universitas Multimedia Nusantara (UMN)',
+    period: '2023 – Present',
+    desc: "Pursuing a Bachelor's degree in Computer Science with focus on software engineering, UI/UX design, and mobile development.",
+    logo: umnLogo,
+  },
+];
+
+const pressable =
+  'transition-[transform,box-shadow] duration-150 motion-reduce:transition-none hover:translate-x-[3px] hover:translate-y-[3px]';
 
 function About() {
-  const [headerRef, headerVisible] = useScrollAnimation(0.1);
-  const [imageRef, imageVisible] = useScrollAnimation(0.1);
-  const [contentRef, contentVisible] = useScrollAnimation(0.1);
-  const [trackRef, trackVisible] = useScrollAnimation(0.1);
-
-  const facts = [
-    { label: 'LOCATION', value: 'Tangerang, ID' },
-    { label: 'EDUCATION', value: 'Universitas Multimedia Nusantara' },
-    { label: 'STATUS', value: 'Open for Internship' },
-    { label: 'EXPERIENCE', value: 'Ex-Fullstack Intern at PT. Folks Global Group' },
-  ];
-
-  const interests = ['WEB ENTHUSIAST', 'UI/UX DESIGN', 'AI TOOLS', 'PROBLEM SOLVING', 'CODING'];
-
-  const timeline = [
-    {
-      type: 'work',
-      title: 'Fullstack Developer Intern',
-      org: 'PT. Folks Global Group',
-      period: '2026',
-      desc: 'Building and maintaining full-stack web applications. Collaborating with cross-functional teams to design, develop, and deploy scalable solutions for enterprise clients.',
-    },
-    {
-      type: 'edu',
-      title: 'Computer Science',
-      org: 'Universitas Multimedia Nusantara (UMN)',
-      period: '2023 – Present',
-      desc: 'Pursuing a Bachelor\'s degree in Computer Science with focus on software engineering, UI/UX design, and mobile development.',
-    },
-  ];
-
   return (
-    <div
-      style={{
-        background: '#fff',
-        padding: '100px 40px',
-        overflow: 'hidden',
-      }}
-    >
-      <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
-        {/* Header */}
-        <div
-          ref={headerRef}
-          className={`scroll-hidden ${headerVisible ? 'animate-slide-down' : ''}`}
-          style={{ marginBottom: '48px' }}
-        >
-          <div className="section-label" style={{ marginBottom: '12px' }}>/ ABOUT ME</div>
-          <h2
-            style={{
-              fontFamily: "'Space Grotesk', sans-serif",
-              fontWeight: 900,
-              fontSize: 'clamp(32px, 5vw, 48px)',
-              color: '#000',
-              margin: 0,
-              letterSpacing: '-0.02em',
-            }}
-          >
-            STRUCTURED CREATIVITY.
-          </h2>
-        </div>
+    <>
+      <AboutIntro />
 
-        {/* Two column layout */}
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
-            gap: '60px',
-            alignItems: 'start',
-            marginBottom: '60px',
-          }}
-        >
-          {/* Left: Photo */}
-          <div
-            ref={imageRef}
-            className={`scroll-hidden ${imageVisible ? 'animate-slide-left' : ''}`}
-          >
-            <img
-              src={myPhoto}
-              alt="Jastin Lim"
-              loading="eager"
-              decoding="async"
-              style={{
-                width: '100%',
-                maxWidth: '320px',
-                border: '3px solid #000',
-                boxShadow: '8px 8px 0 #000',
-                objectFit: 'cover',
-                aspectRatio: '3/4',
-                filter: 'grayscale(15%) contrast(1.05)',
-                display: 'block',
-              }}
-            />
-
-            {/* GitHub card below photo */}
-            <a
-              href="https://github.com/JazeL2304"
-              target="_blank"
-              rel="noopener noreferrer"
-              style={{ textDecoration: 'none' }}
-            >
-              <div
-                style={{
-                  marginTop: '16px',
-                  maxWidth: '320px',
-                  background: '#000',
-                  border: '3px solid #000',
-                  boxShadow: '5px 5px 0 #FF3300',
-                  padding: '16px 20px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '12px',
-                  cursor: 'pointer',
-                  transition: 'box-shadow 0.15s, transform 0.15s',
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.boxShadow = '2px 2px 0 #FF3300';
-                  e.currentTarget.style.transform = 'translate(3px, 3px)';
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.boxShadow = '5px 5px 0 #FF3300';
-                  e.currentTarget.style.transform = 'none';
-                }}
-              >
-                <IoLogoGithub size={28} color="#fff" />
-                <div>
-                  <div style={{
-                    fontFamily: "'Space Grotesk', sans-serif",
-                    fontWeight: 700, fontSize: '13px', color: '#fff',
-                    letterSpacing: '0.03em',
-                  }}>
-                    github.com/JazeL2304
-                  </div>
-                  <div style={{
-                    fontFamily: "'Space Grotesk', sans-serif",
-                    fontSize: '11px', color: '#888', marginTop: '2px',
-                  }}>
-                    222 contributions in the last year
-                  </div>
-                </div>
-                <IoOpenOutline size={14} color="#888" style={{ marginLeft: 'auto' }} />
-              </div>
-            </a>
-          </div>
-
-          {/* Right: Content */}
-          <div
-            ref={contentRef}
-            className={`scroll-hidden ${contentVisible ? 'animate-slide-right' : ''}`}
-          >
-            {/* Main paragraph */}
-            <p
-              style={{
-                fontSize: '15px',
-                color: '#555',
-                lineHeight: 1.7,
-                marginBottom: '32px',
-                fontFamily: "'Space Grotesk', sans-serif",
-              }}
-            >
-              Currently pursuing a Computer Science degree at UMN with fullstack development experience from PT. Folks Global Group. Currently open for new internship opportunities — specializing in bridging technical backends and impactful frontends to build scalable, accessible, and aesthetically uncompromising web applications.
-            </p>
-
-            {/* Core Facts */}
-            <div className="section-label" style={{ marginBottom: '12px' }}>CORE FACTS</div>
-            <div style={{ marginBottom: '24px' }}>
-              {facts.map((fact) => (
-                <div
-                  key={fact.label}
-                  style={{
-                    display: 'grid',
-                    gridTemplateColumns: '140px 1fr',
-                    gap: '16px',
-                    padding: '8px 0',
-                    borderBottom: '1px solid #eee',
-                  }}
-                >
-                  <span
-                    style={{
-                      fontSize: '12px',
-                      color: '#888',
-                      fontFamily: "'Space Grotesk', sans-serif",
-                      fontWeight: 500,
-                      letterSpacing: '0.05em',
-                    }}
-                  >
-                    {fact.label}
-                  </span>
-                  <span
-                    style={{
-                      fontSize: '13px',
-                      color: '#000',
-                      fontFamily: "'Space Grotesk', sans-serif",
-                      fontWeight: 700,
-                    }}
-                  >
-                    {fact.value}
-                  </span>
-                </div>
-              ))}
-            </div>
-
-            {/* Interests */}
-            <div className="section-label" style={{ marginBottom: '12px' }}>INTERESTS</div>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
-              {interests.map((tag) => (
-                <span
-                  key={tag}
-                  className="nb-tag"
-                  style={{
-                    padding: '6px 14px',
-                    transition: 'all 0.15s',
-                    cursor: 'default'
-                  }}
-                  onMouseEnter={(e) => {
-                    e.currentTarget.style.background = '#FF3300';
-                    e.currentTarget.style.transform = 'translate(-2px, -2px)';
-                    e.currentTarget.style.boxShadow = '2px 2px 0 #000';
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.background = '#000';
-                    e.currentTarget.style.transform = 'none';
-                    e.currentTarget.style.boxShadow = 'none';
-                  }}
-                >
-                  {tag}
-                </span>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        {/* GitHub Contributions Full Width */}
-        <div
-          style={{
-            marginBottom: '60px',
-            background: '#000',
-            border: '3px solid #000',
-            boxShadow: '8px 8px 0 #FF3300',
-            padding: '24px',
-            color: '#fff',
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '16px', marginBottom: '24px', borderBottom: '1px solid #222', paddingBottom: '16px' }}>
-            <IoLogoGithub size={36} color="#fff" />
+      <div className="bg-white px-5 py-24 md:px-10" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
+        <div className="mx-auto max-w-[1200px]">
+          {/* Two columns: photo + GitHub card | bio, facts, interests */}
+          <div className="mb-16 grid items-start gap-12 md:grid-cols-[minmax(0,360px)_1fr] lg:gap-16">
             <div>
-              <div style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 700, fontSize: '18px', color: '#fff', letterSpacing: '0.02em' }}>
-                Jastin Lim's GitHub Activity
-              </div>
-              <div style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: '13px', color: '#888', marginTop: '2px' }}>
-                <a href="https://github.com/JazeL2304" target="_blank" rel="noopener noreferrer" style={{ color: '#FF3300', textDecoration: 'none' }}>@JazeL2304</a>
-              </div>
-            </div>
-          </div>
-          <div style={{ overflowX: 'auto', paddingBottom: '12px', scrollbarWidth: 'thin', scrollbarColor: '#333 #000' }}>
-            <div style={{ minWidth: '800px', display: 'flex', justifyContent: 'center' }}>
-              <GitHubCalendar
-                username="JazeL2304"
-                colorScheme="dark"
-                blockSize={14}
-                blockMargin={5}
-                fontSize={14}
-                theme={{
-                  dark: ['#1a1a1a', '#661400', '#a32000', '#cc2900', '#FF3300']
-                }}
-                showWeekdayLabels={true}
-                renderBlock={(block, activity) => React.cloneElement(block, {
-                  'data-tooltip-id': 'react-tooltip',
-                  'data-tooltip-html': `${activity.count} contributions on ${activity.date}`,
-                })}
+              <img
+                src={myPhoto}
+                alt="Jastin Lim"
+                loading="lazy"
+                decoding="async"
+                className="block aspect-[3/4] w-full max-w-[360px] border-[3px] border-black object-cover shadow-[8px_8px_0_#000]"
               />
-              <ReactTooltip id="react-tooltip" effect="solid" style={{ zIndex: 10001 }} />
+
+              <a
+                href={GITHUB_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`mt-5 flex max-w-[360px] items-center gap-3 border-[3px] border-black bg-black px-5 py-4 text-white no-underline shadow-[5px_5px_0_#FF3300] hover:shadow-[2px_2px_0_#FF3300] ${pressable}`}
+              >
+                <IoLogoGithub size={28} aria-hidden="true" />
+                <span>
+                  <span className="block text-[13px] font-bold tracking-[0.03em]">github.com/JazeL2304</span>
+                  <span className="mt-0.5 block text-[11px] text-[#888]">222 contributions in the last year</span>
+                </span>
+                <IoOpenOutline size={14} className="ml-auto text-[#888]" aria-hidden="true" />
+              </a>
+            </div>
+
+            <div>
+              <p className="m-0 mb-10 text-[clamp(20px,2.2vw,28px)] font-bold leading-snug tracking-[-0.02em] text-black">
+                Computer Science student at Universitas Multimedia Nusantara. Web developer at I Know You and freelance
+                developer at Worklight, with fullstack experience from PT. Folks Global Group.
+              </p>
+
+              <h3 className={`${label} mb-3`}>/ Core facts</h3>
+              <dl className="m-0 mb-10 grid gap-4 sm:grid-cols-2">
+                {facts.map((f) => (
+                  <div key={f.label} className="border-[3px] border-black bg-white p-4 shadow-[5px_5px_0_#000]">
+                    <dt className="mb-1 text-[11px] font-bold uppercase tracking-[0.12em] text-[#555]">{f.label}</dt>
+                    <dd className="m-0 flex items-center gap-2 text-[15px] font-bold leading-snug text-black">
+                      {f.status && <span className="nb-circle inline-block h-2.5 w-2.5 shrink-0 bg-[#22c55e]" aria-hidden="true" />}
+                      {f.value}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+
+              <h3 className={`${label} mb-3`}>/ Interests</h3>
+              <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
+                {interests.map((tag) => (
+                  <li
+                    key={tag}
+                    className="border-[3px] border-black bg-black px-3.5 py-1.5 text-[11px] font-bold tracking-[0.1em] text-white"
+                  >
+                    {tag}
+                  </li>
+                ))}
+              </ul>
             </div>
           </div>
-        </div>
 
-        {/* Track Record Timeline */}
-        <div
-          ref={trackRef}
-          className={`scroll-hidden ${trackVisible ? 'animate-slide-up' : ''}`}
-        >
-          <div className="section-label" style={{ marginBottom: '20px' }}>TRACK RECORD</div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-            {timeline.map((item, idx) => (
-              <div
-                key={idx}
-                style={{
-                  border: '3px solid #000',
-                  boxShadow: '5px 5px 0 #000',
-                  padding: '24px',
-                  background: idx === 0 ? '#000' : '#fff',
-                  display: 'grid',
-                  gridTemplateColumns: 'auto 1fr',
-                  gap: '20px',
-                  alignItems: 'start',
-                }}
-              >
-                {/* Icon */}
-                <div style={{
-                  width: '44px', height: '44px',
-                  background: idx === 0 ? '#FF3300' : '#000',
-                  display: 'flex', alignItems: 'center', justifyContent: 'center',
-                  flexShrink: 0,
-                }}>
-                  {item.type === 'work'
-                    ? <IoBriefcaseOutline size={20} color="#fff" />
-                    : <IoSchoolOutline size={20} color="#fff" />
+          {/* GitHub contributions (existing calendar) */}
+          <div className="mb-20 border-[3px] border-black bg-black p-6 text-white shadow-[8px_8px_0_#FF3300]">
+            <div className="mb-6 flex items-center gap-4 border-b border-[#222] pb-4">
+              <IoLogoGithub size={36} aria-hidden="true" />
+              <div>
+                <div className="text-[18px] font-bold tracking-[0.02em]">Jastin Lim&apos;s GitHub Activity</div>
+                <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" className="text-[13px] text-[#FF3300] no-underline">
+                  @JazeL2304
+                </a>
+              </div>
+            </div>
+            <div className="overflow-x-auto pb-3" style={{ scrollbarWidth: 'thin', scrollbarColor: '#333 #000' }}>
+              <div className="flex min-w-[800px] justify-center">
+                <GitHubCalendar
+                  username="JazeL2304"
+                  colorScheme="dark"
+                  blockSize={14}
+                  blockMargin={5}
+                  fontSize={14}
+                  theme={{ dark: ['#1a1a1a', '#661400', '#a32000', '#cc2900', '#FF3300'] }}
+                  showWeekdayLabels={true}
+                  renderBlock={(block, activity) =>
+                    React.cloneElement(block, {
+                      'data-tooltip-id': 'react-tooltip',
+                      'data-tooltip-html': `${activity.count} contributions on ${activity.date}`,
+                    })
                   }
-                </div>
+                />
+                <ReactTooltip id="react-tooltip" effect="solid" style={{ zIndex: 10001 }} />
+              </div>
+            </div>
+          </div>
 
-                {/* Content */}
+          {/* Track record */}
+          <h3 className={`${label} mb-5`}>/ Track record</h3>
+          <ol className="m-0 flex list-none flex-col gap-5 p-0">
+            {timeline.map((item) => (
+              <li
+                key={item.title + item.org}
+                className={`grid items-center gap-5 border-[3px] border-black bg-white p-5 sm:grid-cols-[112px_1fr] sm:gap-8 md:p-6 ${
+                  item.active ? 'shadow-[6px_6px_0_#FF3300]' : 'shadow-[5px_5px_0_#000]'
+                }`}
+              >
+                <img src={item.logo} alt={item.org} loading="lazy" className="block h-auto max-h-20 w-auto max-w-[112px] object-contain" />
                 <div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '4px', marginBottom: '4px' }}>
-                    <h3 style={{
-                      fontFamily: "'Space Grotesk', sans-serif",
-                      fontWeight: 900, fontSize: '16px',
-                      color: idx === 0 ? '#fff' : '#000',
-                      margin: 0,
-                    }}>
-                      {item.title}
-                    </h3>
-                    <span style={{
-                      fontFamily: "'Space Grotesk', sans-serif",
-                      fontSize: '11px', fontWeight: 700,
-                      color: idx === 0 ? '#FF3300' : '#888',
-                      letterSpacing: '0.05em',
-                    }}>
+                  <div className="mb-1 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                    <h4 className="m-0 text-[18px] font-black tracking-[-0.02em] text-black">{item.title}</h4>
+                    <span className={`text-[11px] font-bold uppercase tracking-[0.1em] ${item.active ? 'text-[#CC2900]' : 'text-[#555]'}`}>
                       {item.period}
                     </span>
                   </div>
-                  <div style={{
-                    fontFamily: "'Space Grotesk', sans-serif",
-                    fontSize: '13px', fontWeight: 700,
-                    color: idx === 0 ? '#ccc' : '#555',
-                    marginBottom: '8px', letterSpacing: '0.02em',
-                  }}>
-                    {item.org}
-                  </div>
-                  <p style={{
-                    fontFamily: "'Space Grotesk', sans-serif",
-                    fontSize: '13px', color: idx === 0 ? '#aaa' : '#666',
-                    lineHeight: 1.6, margin: 0,
-                  }}>
-                    {item.desc}
-                  </p>
+                  <div className="mb-2 text-[13px] font-bold text-[#555]">{item.org}</div>
+                  <p className="m-0 text-[14px] leading-relaxed text-[#555]">{item.desc}</p>
                 </div>
-              </div>
+              </li>
             ))}
-          </div>
+          </ol>
         </div>
       </div>
-    </div>
+    </>
   );
 }
 
