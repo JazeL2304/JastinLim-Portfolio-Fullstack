@@ -4,7 +4,8 @@ import {
   IoChevronForwardOutline,
   IoRibbonOutline,
 } from 'react-icons/io5';
-import { certificates } from '../data/certificates';
+import { certificates, issuers } from '../data/certificates';
+import StackFolder from './StackFolder';
 
 // ─── Detail Modal ──────────────────────────────────────────────────
 function CertModal({ cert, onClose }) {
@@ -131,50 +132,32 @@ function groupByIssuer(list) {
 
 const ISSUERS = groupByIssuer(certificates);
 
-const motionEase = 'transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none';
-// Resting tilt and hover spread for up to three papers.
-const PAPER_POSE = [
-  '-rotate-[5deg] -translate-x-3 motion-safe:group-hover:-translate-x-10 motion-safe:group-hover:-translate-y-8 motion-safe:group-hover:-rotate-[12deg]',
-  'rotate-[1deg] motion-safe:group-hover:-translate-y-12 motion-safe:group-hover:rotate-0',
-  'rotate-[6deg] translate-x-3 motion-safe:group-hover:translate-x-10 motion-safe:group-hover:-translate-y-8 motion-safe:group-hover:rotate-[12deg]',
-];
+// Logos are looked up by file name, so an issuer whose logo file is not there yet just shows its name.
+const LOGO_FILES = import.meta.glob('../assets/logo/*.{png,svg,webp}', { eager: true, import: 'default' });
+const logoFor = (issuer) => {
+  const file = issuers[issuer]?.logo;
+  return file ? LOGO_FILES[`../assets/logo/${file}`] : undefined;
+};
 
 function IssuerFolder({ group, open, onToggle }) {
-  const papers = group.certs.slice(0, 3);
+  const logo = logoFor(group.issuer);
   return (
-    <button
-      type="button"
-      onClick={onToggle}
-      aria-expanded={open}
-      aria-controls="issuer-certificates"
-      className="group relative block h-[360px] w-full cursor-pointer bg-transparent p-0 text-left focus-visible:outline-[3px] focus-visible:outline-offset-4 focus-visible:outline-black"
+    <StackFolder
+      tab={`${group.certs.length} ${group.certs.length === 1 ? 'certificate' : 'certificates'}`}
+      images={group.certs.slice(-3).map((c) => ({ src: c.image }))}
+      open={open}
+      onToggle={onToggle}
+      controls="issuer-certificates"
+      label={`${group.issuer}, ${group.certs.length} certificates`}
     >
-      <span className="absolute left-0 top-0 flex h-10 items-center border-[3px] border-b-0 border-black bg-black px-4 text-[11px] font-bold uppercase tracking-[0.12em] text-white">
-        {group.certs.length} {group.certs.length === 1 ? 'certificate' : 'certificates'}
-      </span>
-      <span className="absolute inset-x-0 bottom-0 top-[37px] block border-[3px] border-black bg-black shadow-[6px_6px_0_#000]" />
-
-      {papers.map((c, i) => (
-        <span
-          key={c.id}
-          className={`absolute inset-x-10 top-[60px] block h-[170px] border-[3px] border-black bg-white p-3 ${motionEase} ${PAPER_POSE[papers.length === 2 ? i * 2 : i]}`}
-          style={{ zIndex: 10 + i }}
-        >
-          <span className="line-clamp-2 text-[11px] font-bold uppercase leading-snug tracking-[0.04em] text-black">{c.title}</span>
-          <span className="mt-3 block h-1.5 w-3/4 bg-[#f5f5f5]" />
-          <span className="mt-2 block h-1.5 w-1/2 bg-[#f5f5f5]" />
+      {logo && (
+        <span className="mb-3 inline-flex h-11 w-fit items-center border-[3px] border-black bg-white px-3">
+          <img src={logo} alt="" className="block max-h-7 w-auto max-w-[120px] object-contain" draggable="false" />
         </span>
-      ))}
-
-      <span
-        className={`absolute inset-x-0 bottom-0 z-20 flex h-[170px] flex-col justify-end border-[3px] border-black p-5 ${
-          open ? 'bg-black text-white' : 'bg-[#FF3300] text-black'
-        } transition-colors duration-150 motion-reduce:transition-none`}
-      >
-        <span className="text-[clamp(32px,4vw,48px)] font-black leading-[0.9] tracking-[-0.04em]">{group.issuer}</span>
-        <span className="mt-2 text-[11px] font-bold uppercase tracking-[0.12em]">{group.range}</span>
-      </span>
-    </button>
+      )}
+      <span className="text-[clamp(32px,4vw,48px)] font-black leading-[0.9] tracking-[-0.04em]">{group.issuer}</span>
+      <span className="mt-2 text-[11px] font-bold uppercase tracking-[0.12em]">{group.range}</span>
+    </StackFolder>
   );
 }
 

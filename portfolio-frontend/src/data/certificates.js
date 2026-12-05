@@ -121,3 +121,10 @@ export const certificates = [
       'Menyelesaikan kursus Pengembangan Generative AI Berbasis LLM dari Dicoding yang mendalami pengembangan aplikasi berbasis Large Language Models, teknik RAG (Retrieval-Augmented Generation), dan integrasi API LLM.',
   },
 ];
+
+// Optional per-issuer details. `logo` is a file name in src/assets/logo/; a missing file just shows the name.
+export const issuers = {
+  Dicoding: { logo: 'dicoding.png' },
+  Huawei: { logo: 'huawei.png' },
+  Sololearn: { logo: 'sololearn.png' },
+};
