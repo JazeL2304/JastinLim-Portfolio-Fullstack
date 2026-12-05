@@ -10,7 +10,6 @@ import {
   IoCloseOutline,
 } from 'react-icons/io5';
 import myPhoto from '../assets/photo/FOTO_JASTIN_1.webp';
-import { useReducedMotion } from '../lib/motion';
 
 const Lanyard = lazy(() => import('./Lanyard'));
 
@@ -99,7 +98,7 @@ function WhenNear({ children, fallback, margin = '600px' }) {
 
   return (
     <div ref={ref} className="h-full w-full">
-      {near ? <Suspense fallback={fallback}>{children}</Suspense> : fallback}
+      {near && <Suspense fallback={fallback}>{children}</Suspense>}
     </div>
   );
 }
@@ -111,7 +110,6 @@ const fieldLabel = 'mb-2 block text-[11px] font-bold uppercase tracking-[0.12em]
 
 // ─── Main Component ────────────────────────────────────────────────
 function Contact() {
-  const reduced = useReducedMotion();
   const [formData, setFormData] = useState({ name: '', email: '', message: '' });
   const [loading, setLoading] = useState(false);
   const [modal, setModal] = useState(null); // { type: 'success'|'error', message: '' }
@@ -260,32 +258,26 @@ function Contact() {
 
           <div className="flex flex-col items-center">
             <div className="relative h-[520px] w-full max-w-[500px] lg:h-[650px]">
-              {reduced ? (
-                lanyardFallback
-              ) : (
-                <WhenNear fallback={lanyardFallback}>
-                  <Lanyard
-                    name="Jastin Lim"
-                    role="CS Student | Web Developer"
-                    location="Tangerang, Indonesia"
-                    status="Student"
-                    focus="Full-Stack Dev"
-                    photo={myPhoto}
-                    isDark={true}
-                    cardBg="bg-gray-800"
-                    textColor="text-white"
-                    textMuted="text-gray-400"
-                    neumorph="shadow-[8px_8px_16px_#0a0a0a,-8px_-8px_16px_#2a2a2a]"
-                    neumorphInset="shadow-[inset_8px_8px_16px_#0a0a0a,inset_-8px_-8px_16px_#2a2a2a]"
-                    position={[0, 0, 20]}
-                    fov={22}
-                  />
-                </WhenNear>
-              )}
+              <WhenNear fallback={lanyardFallback}>
+                <Lanyard
+                  name="Jastin Lim"
+                  role="CS Student | Web Developer"
+                  location="Tangerang, Indonesia"
+                  status="Student"
+                  focus="Full-Stack Dev"
+                  photo={myPhoto}
+                  isDark={true}
+                  cardBg="bg-gray-800"
+                  textColor="text-white"
+                  textMuted="text-gray-400"
+                  neumorph="shadow-[8px_8px_16px_#0a0a0a,-8px_-8px_16px_#2a2a2a]"
+                  neumorphInset="shadow-[inset_8px_8px_16px_#0a0a0a,inset_-8px_-8px_16px_#2a2a2a]"
+                  position={[0, 0, 20]}
+                  fov={22}
+                />
+              </WhenNear>
             </div>
-            {!reduced && (
-              <p className="m-0 mt-4 text-[11px] font-bold uppercase tracking-[0.12em] text-[#888]">/ drag to interact</p>
-            )}
+            <p className="m-0 mt-4 text-[11px] font-bold uppercase tracking-[0.12em] text-[#888]">/ drag to interact</p>
           </div>
         </div>
       </div>
