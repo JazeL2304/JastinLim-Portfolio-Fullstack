@@ -86,7 +86,7 @@ function Cursor() {
 // Edge placement only applies with motion; reduced motion lines the stickers up under the sentences.
 // rot / hot = resting / hover tilt, depth = cursor parallax strength (px), mobile = one of the 3 kept below 768px.
 const STICKERS = [
-  { key: 'burst', El: Burst, size: 'w-[150px] h-[150px] max-md:w-[96px] max-md:h-[96px]', pos: 'motion-safe:left-[4%] motion-safe:top-[15%] max-md:motion-safe:left-4 max-md:motion-safe:top-[84px]', rot: '-10deg', hot: '6deg', depth: 26, mobile: true },
+  { key: 'burst', El: Burst, size: 'w-[150px] h-[150px] max-md:w-[96px] max-md:h-[96px]', pos: 'motion-safe:left-[4%] motion-safe:top-[15%] max-md:motion-safe:left-4 max-md:motion-safe:top-[84px]', rot: '-10deg', hot: '6deg', depth: 26, mobile: true, theme: 'accent' },
   { key: 'cursor', El: Cursor, size: 'w-[84px] h-[100px]', pos: 'motion-safe:left-[9%] motion-safe:top-[47%]', rot: '128deg', hot: '138deg', depth: 40 },
   { key: 'tape', El: Tape, size: 'w-[170px] h-[56px] max-md:w-[118px] max-md:h-[42px]', pos: 'motion-safe:left-[5%] motion-safe:bottom-[12%] max-md:motion-safe:left-[10%] max-md:motion-safe:bottom-[5%]', rot: '-4deg', hot: '3deg', depth: 18, mobile: true },
   { key: 'circle', El: CircleText, size: 'w-[140px] h-[140px] max-md:w-[92px] max-md:h-[92px]', pos: 'motion-safe:right-[5%] motion-safe:top-[13%] max-md:motion-safe:right-4 max-md:motion-safe:top-[84px]', rot: '8deg', hot: '-6deg', depth: 32, mobile: true },
@@ -257,7 +257,8 @@ function AboutIntro() {
             data-depth={depth}
             className={`z-20 motion-safe:absolute ${pos} ${mobile ? '' : 'max-md:hidden'}`}
           >
-            <div data-sticker-drag data-cursor="DRAG" className="cursor-grab touch-none select-none active:cursor-grabbing">
+            {/* theme: the cursor cannot read an SVG fill, so orange stickers say so themselves. */}
+            <div data-sticker-drag data-cursor="DRAG" data-cursor-theme={s.theme} className="cursor-grab touch-none select-none active:cursor-grabbing">
               <div
                 className={`${size} [rotate:var(--rot)] transition-[rotate,scale] duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:scale-110 hover:[rotate:var(--hot)] motion-reduce:transition-none`}
                 style={{ '--rot': rot, '--hot': hot }}
