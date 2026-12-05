@@ -1,4 +1,3 @@
-/* eslint-disable react/no-unknown-property */
 import { useEffect, useRef, useState, memo, useMemo } from 'react';
 import { Canvas, extend, useFrame, useThree } from '@react-three/fiber';
 import { useGLTF, useTexture, Environment, Lightformer } from '@react-three/drei';
@@ -20,7 +19,6 @@ const Band = memo(function Band({ maxSpeed = 80, minSpeed = 20, isMobile = false
   const j3 = useRef();
   const card = useRef();
   
-  const vec = useMemo(() => new THREE.Vector3(), []);
   const ang = useMemo(() => new THREE.Vector3(), []);
   const rot = useMemo(() => new THREE.Vector3(), []);
   

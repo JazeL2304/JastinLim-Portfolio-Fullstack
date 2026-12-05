@@ -30,7 +30,7 @@ function SectionBlocks() {
               / {b.count} {b.unit}
               <IoArrowDownOutline size={22} aria-hidden="true" />
             </span>
-            <span className="block text-[clamp(44px,7.5vw,112px)] font-black uppercase leading-[0.86] tracking-[-0.05em] [overflow-wrap:anywhere]">
+            <span className="block text-[clamp(40px,5.2vw,84px)] font-black uppercase leading-[0.86] tracking-[-0.05em] [overflow-wrap:anywhere]">
               {b.word}
             </span>
           </a>

@@ -32,18 +32,6 @@ body, html, #root {
   border: 3px solid #000;
 }
 
-.nb-shadow {
-  box-shadow: 5px 5px 0 #000;
-}
-
-.nb-shadow-red {
-  box-shadow: 5px 5px 0 #FF3300;
-}
-
-.nb-shadow-sm {
-  box-shadow: 3px 3px 0 #000;
-}
-
 .nb-btn {
   background: #000;
   color: #fff;
@@ -84,18 +72,6 @@ body, html, #root {
   border-color: #FF3300;
 }
 
-.nb-btn-white {
-  background: #fff;
-  color: #000;
-  border: 3px solid #fff;
-}
-
-.nb-btn-white:hover {
-  background: #FF3300;
-  color: #fff;
-  border-color: #FF3300;
-}
-
 .nb-tag {
   display: inline-block;
   background: #000;
@@ -119,139 +95,10 @@ body, html, #root {
   font-family: 'Space Grotesk', sans-serif;
 }
 
-.section-label {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
-  color: #FF3300;
-  font-family: 'Space Grotesk', sans-serif;
-}
-
 .dot-grid {
   background-color: #fff;
   background-image: radial-gradient(#d4d4d4 1.2px, transparent 1.2px);
   background-size: 22px 22px;
-}
-
-/* ============================================ */
-/* FLOATING ANIMATION (Hero icons)              */
-/* ============================================ */
-
-@keyframes floatA {
-  from { transform: translateY(0px); }
-  to   { transform: translateY(-12px); }
-}
-@keyframes floatB {
-  from { transform: translateY(0px) translateX(3px); }
-  to   { transform: translateY(-10px) translateX(3px); }
-}
-@keyframes floatC {
-  from { transform: translateY(0px) translateX(-3px); }
-  to   { transform: translateY(-14px) translateX(-3px); }
-}
-@keyframes floatD {
-  from { transform: translateY(0px); }
-  to   { transform: translateY(-8px); }
-}
-@keyframes floatE {
-  from { transform: translateY(0px) translateX(2px); }
-  to   { transform: translateY(-11px) translateX(2px); }
-}
-@keyframes floatF {
-  from { transform: translateY(0px) translateX(-2px); }
-  to   { transform: translateY(-13px) translateX(-2px); }
-}
-
-/* ============================================ */
-/* MARQUEE TICKER                               */
-/* ============================================ */
-
-@keyframes marquee {
-  0%   { transform: translateX(0); }
-  100% { transform: translateX(-50%); }
-}
-
-.marquee-track {
-  display: flex;
-  width: max-content;
-  animation: marquee 30s linear infinite;
-}
-
-.marquee-track:hover {
-  animation-play-state: paused;
-}
-
-/* ============================================ */
-/* SCROLL ANIMATIONS                            */
-/* ============================================ */
-
-@keyframes slideInLeft {
-  from { opacity: 0; transform: translateX(-100px); }
-  to   { opacity: 1; transform: translateX(0); }
-}
-
-@keyframes slideInRight {
-  from { opacity: 0; transform: translateX(100px); }
-  to   { opacity: 1; transform: translateX(0); }
-}
-
-@keyframes slideInUp {
-  from { opacity: 0; transform: translateY(50px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes slideInDown {
-  from { opacity: 0; transform: translateY(-50px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes fadeIn {
-  from { opacity: 0; transform: scale(0.95); }
-  to   { opacity: 1; transform: scale(1); }
-}
-
-@keyframes zoomIn {
-  from { opacity: 0; transform: scale(0.8); }
-  to   { opacity: 1; transform: scale(1); }
-}
-
-.animate-slide-left  { animation: slideInLeft  0.8s ease-out forwards; }
-.animate-slide-right { animation: slideInRight 0.8s ease-out forwards; }
-.animate-slide-up    { animation: slideInUp    0.8s ease-out forwards; }
-.animate-slide-down  { animation: slideInDown  0.8s ease-out forwards; }
-.animate-fade-in     { animation: fadeIn       0.8s ease-out forwards; }
-.animate-zoom-in     { animation: zoomIn       0.8s ease-out forwards; }
-
-.scroll-hidden { opacity: 0; }
-
-/* Stagger delays */
-.delay-100 { animation-delay: 0.1s; }
-.delay-200 { animation-delay: 0.2s; }
-.delay-300 { animation-delay: 0.3s; }
-.delay-400 { animation-delay: 0.4s; }
-.delay-500 { animation-delay: 0.5s; }
-.delay-600 { animation-delay: 0.6s; }
-.delay-700 { animation-delay: 0.7s; }
-.delay-800 { animation-delay: 0.8s; }
-
-/* ============================================ */
-/* LOADING SCREEN                               */
-/* ============================================ */
-
-@keyframes loadingProgress {
-  from { width: 0%; }
-  to   { width: 100%; }
-}
-
-/* ============================================ */
-/* SKILLS PROGRESS BAR                          */
-/* ============================================ */
-
-.skill-bar-fill {
-  height: 4px;
-  background: #FF3300;
-  transition: width 0.8s ease-out;
 }
 
 /* ============================================ */
@@ -261,57 +108,6 @@ body, html, #root {
 canvas {
   display: block;
   outline: none;
-}
-
-/* ============================================ */
-/* SCROLLBAR HIDE                               */
-/* ============================================ */
-
-.scrollbar-hide::-webkit-scrollbar { display: none; }
-.scrollbar-hide {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
-}
-
-/* ============================================ */
-/* HERO PHOTO ANIMATION & GLOW EFFECTS          */
-/* ============================================ */
-
-@keyframes heroPhotoZoomGlow {
-  0% {
-    opacity: 0;
-    transform: scale(0.85) translateY(20px);
-    filter: drop-shadow(0 0 0px rgba(255, 51, 0, 0));
-  }
-  60% {
-    opacity: 1;
-    filter: drop-shadow(0 0 40px rgba(255, 51, 0, 0.75));
-  }
-  100% {
-    opacity: 1;
-    transform: scale(1) translateY(0);
-    filter: drop-shadow(0 0 25px rgba(255, 51, 0, 0.45));
-  }
-}
-
-@keyframes heroAmbientGlow {
-  0%, 100% {
-    filter: drop-shadow(0 0 20px rgba(255, 51, 0, 0.35));
-  }
-  50% {
-    filter: drop-shadow(0 0 45px rgba(255, 51, 0, 0.7));
-  }
-}
-
-.hero-photo-animated {
-  animation: heroPhotoZoomGlow 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards,
-             heroAmbientGlow 4s ease-in-out 1.2s infinite;
-  transition: transform 0.3s ease, filter 0.3s ease !important;
-}
-
-.hero-photo-animated:hover {
-  transform: scale(1.04) translateY(-4px) !important;
-  filter: drop-shadow(0 0 55px rgba(255, 51, 0, 0.9)) !important;
 }
 
 /* ============================================ */
@@ -342,4 +138,16 @@ canvas {
   gap: 24px;
   transition: transform 0.55s cubic-bezier(0.25, 1, 0.4, 1);
   will-change: transform;
+}
+
+/* ============================================ */
+/* REDUCED MOTION                               */
+/* ============================================ */
+
+@media (prefers-reduced-motion: reduce) {
+  .nb-btn,
+  .app-main-content,
+  .projects-track {
+    transition: none !important;
+  }
 }

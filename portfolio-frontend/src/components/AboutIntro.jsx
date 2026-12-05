@@ -93,7 +93,7 @@ function AboutIntro() {
         </figure>
       ))}
 
-      <div className="relative z-10 mx-auto w-full max-w-[1040px] px-5 text-center">
+      <div className="relative z-10 mx-auto w-full max-w-[880px] px-5 text-center">
         <h2 id="about-title" className="m-0 mb-6 text-[11px] font-bold uppercase tracking-[0.15em] text-black">
           / About me
         </h2>
@@ -103,7 +103,7 @@ function AboutIntro() {
             <p
               key={s}
               data-line
-              className="m-0 [grid-area:1/1] text-[clamp(32px,5.6vw,80px)] font-black leading-[0.98] tracking-[-0.04em] text-black motion-reduce:[grid-area:auto]"
+              className="m-0 [grid-area:1/1] text-[clamp(32px,4.8vw,72px)] font-black leading-[0.98] tracking-[-0.04em] text-black motion-reduce:[grid-area:auto]"
             >
               {s}
             </p>

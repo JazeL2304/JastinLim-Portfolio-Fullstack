@@ -67,7 +67,8 @@ function Hero() {
     () => {
       const mm = gsap.matchMedia();
       mm.add(
-        { desktop: '(min-width: 768px)', reduced: REDUCED_MOTION_QUERY },
+        // matchMedia only runs the handler when at least one query matches, so desktop + mobile cover every width.
+        { desktop: '(min-width: 768px)', mobile: '(max-width: 767.98px)', reduced: REDUCED_MOTION_QUERY },
         ({ conditions }) => {
           if (conditions.reduced) return undefined;
 
@@ -147,7 +148,7 @@ function Hero() {
   
         {/* Photo: centered, in front of the name */}
         <div className="relative z-10 flex flex-1 items-end justify-center pt-2 lg:absolute lg:bottom-0 lg:left-1/2 lg:block lg:-translate-x-1/2 lg:pt-0">
-          <HeroReveal style={{ height: 'min(50svh, 110vw)' }} className="lg:h-[min(86svh,920px)]!" />
+          <HeroReveal style={{ height: 'min(42svh, 110vw)' }} className="lg:h-[min(86svh,920px)]!" />
         </div>
   
         {/* LIM.: bottom right, behind the photo */}

@@ -11,11 +11,16 @@ import MarqueeTicker from './components/MarqueeTicker';
 import SectionBlocks from './components/SectionBlocks';
 import LoadingAnimation from './components/LoadingAnimation';
 import CustomCursor from './components/CustomCursor';
-import { useSmoothScroll } from './lib/motion';
+import { useSmoothScroll, useReducedMotion, prefersReducedMotion } from './lib/motion';
+
+// The custom cursor only makes sense with a real mouse.
+const hasFinePointer = typeof window !== 'undefined' && window.matchMedia('(pointer: fine)').matches;
 
 function App() {
+  const reduced = useReducedMotion();
   const [isExiting, setIsExiting] = useState(false);
-  const [isFinished, setIsFinished] = useState(false);
+  // Reduced motion skips the animated loader entirely.
+  const [isFinished, setIsFinished] = useState(prefersReducedMotion);
 
   useSmoothScroll(isFinished);
 
@@ -39,8 +44,8 @@ function App() {
 
   return (
     <div style={{ fontFamily: "'Space Grotesk', sans-serif", position: 'relative' }}>
-      <CustomCursor />
-      
+      {hasFinePointer && !reduced && <CustomCursor />}
+
       {!isFinished && (
         <LoadingAnimation
           isExiting={isExiting}

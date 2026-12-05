@@ -182,7 +182,7 @@ function Contact() {
           Let&apos;s build <span className="text-[#FF3300]">something.</span>
         </h2>
 
-        <div className="grid items-start gap-14 lg:grid-cols-[minmax(0,1fr)_420px]">
+        <div className="grid items-start gap-14 lg:grid-cols-[minmax(0,1fr)_500px]">
           <div>
             <p className="m-0 mb-10 max-w-[460px] text-[16px] leading-relaxed text-[#888]">
               Open to internship opportunities, collaborations, or just a conversation about design and code.
@@ -259,7 +259,7 @@ function Contact() {
           </div>
 
           <div className="flex flex-col items-center">
-            <div className="relative h-[520px] w-full max-w-[420px] lg:h-[650px]">
+            <div className="relative h-[520px] w-full max-w-[500px] lg:h-[650px]">
               {reduced ? (
                 lanyardFallback
               ) : (

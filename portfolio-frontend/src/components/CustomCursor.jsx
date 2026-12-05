@@ -24,19 +24,22 @@ function CustomCursor() {
       
       // Dot follows instantly
       dot.style.transform = `translate(${mouseX}px, ${mouseY}px)`;
+      dot.style.opacity = '1';
+      ring.style.opacity = '1';
     };
 
+    let rafId = 0;
     const loop = () => {
       // Ring follows with slight delay (increased speed from 0.2 to 0.4)
       ringX += (mouseX - ringX) * 0.4;
       ringY += (mouseY - ringY) * 0.4;
-      
+
       ring.style.transform = `translate(${ringX}px, ${ringY}px)`;
-      requestAnimationFrame(loop);
+      rafId = requestAnimationFrame(loop);
     };
 
     window.addEventListener('mousemove', onMouseMove);
-    requestAnimationFrame(loop);
+    rafId = requestAnimationFrame(loop);
 
     // Add global style to hide default cursor
     const style = document.createElement('style');
@@ -69,6 +72,7 @@ function CustomCursor() {
     window.addEventListener('mouseout', handleMouseOut);
     
     return () => {
+      cancelAnimationFrame(rafId);
       window.removeEventListener('mousemove', onMouseMove);
       window.removeEventListener('mouseover', handleMouseOver);
       window.removeEventListener('mouseout', handleMouseOut);
@@ -88,6 +92,7 @@ function CustomCursor() {
         style={{
           position: 'fixed',
           top: '-4px', // center the 8px dot
+          opacity: 0, // hidden until the first mouse move
           left: '-4px',
           width: '8px',
           height: '8px',
@@ -104,6 +109,7 @@ function CustomCursor() {
         style={{
           position: 'fixed',
           top: '-16px', // center the 32px ring
+          opacity: 0,
           left: '-16px',
           width: '32px',
           height: '32px',
