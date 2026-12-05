@@ -1,3 +1,4 @@
+import RollText from './RollText';
 import { useState, useMemo, useCallback, memo } from 'react';
 import StackFolder from './StackFolder';
 import RevealPanel from './RevealPanel';
@@ -353,7 +354,7 @@ function Projects() {
               controls="project-album"
               label={`${a.category}, ${a.items.length} projects`}
             >
-              <span className="text-[clamp(30px,3.6vw,44px)] font-black leading-[0.9] tracking-[-0.04em]">{a.category}</span>
+              <span className="text-[clamp(30px,3.6vw,44px)] font-black leading-[0.9] tracking-[-0.04em]"><RollText text={a.category} alt="#fff" className="leading-[1.05]" /></span>
             </StackFolder>
             </div>
           ))}

@@ -1,3 +1,4 @@
+import RollText from './RollText';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import {
   IoMailOutline,
@@ -193,7 +194,7 @@ function Contact() {
                     >
                       <Icon size={22} className="shrink-0 text-[#FF3300]" aria-hidden="true" />
                       <span className="min-w-0">
-                        <span className="block text-[11px] font-bold uppercase tracking-[0.12em] text-[#888]">{label}</span>
+                        <span className="block text-[11px] font-bold uppercase tracking-[0.12em] text-[#888]"><RollText text={label} /></span>
                         <span className="block truncate text-[14px] font-bold">{value}</span>
                       </span>
                     </a>
@@ -243,7 +244,7 @@ function Contact() {
                 ) : (
                   <>
                     <IoSendOutline size={14} aria-hidden="true" />
-                    Send message
+                    <RollText text="Send message" alt="#fff" />
                   </>
                 )}
               </button>

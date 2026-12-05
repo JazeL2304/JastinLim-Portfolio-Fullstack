@@ -1,3 +1,4 @@
+import RollText from './RollText';
 import { useState, useEffect, useCallback } from 'react';
 import { IoLogoGithub } from 'react-icons/io5';
 import cvFile from '../assets/cv/Jastin Lim-resume.pdf';
@@ -106,7 +107,7 @@ function Navbar() {
                       active ? 'text-[#FF3300]' : 'text-white'
                     }`}
                   >
-                    {item.label}
+                    <RollText text={item.label} />
                   </button>
                 </li>
               );
@@ -124,7 +125,7 @@ function Navbar() {
           </a>
 
           <button type="button" onClick={handleResumeClick} className={resumeBtn}>
-            Resume
+            <RollText text="Resume" alt="#fff" />
           </button>
         </div>
 
@@ -171,7 +172,7 @@ function Navbar() {
                       active ? 'text-[#FF3300]' : 'text-white'
                     }`}
                   >
-                    {item.label}
+                    <RollText text={item.label} />
                   </button>
                 </li>
               );
@@ -179,7 +180,7 @@ function Navbar() {
           </ul>
           <div className="mt-5 flex items-center gap-5">
             <button type="button" onClick={handleResumeClick} className={resumeBtn}>
-              Resume
+              <RollText text="Resume" alt="#fff" />
             </button>
             <a
               href={GITHUB_URL}

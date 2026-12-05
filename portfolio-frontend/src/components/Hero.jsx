@@ -1,3 +1,4 @@
+import RollText from './RollText';
 import { useRef, useState } from 'react';
 import {
   IoDownloadOutline,
@@ -166,7 +167,7 @@ function Hero() {
             onClick={scrollToProjects}
             className={`${btnBase} bg-[#FF3300] shadow-[5px_5px_0_#fff] hover:shadow-[2px_2px_0_#fff]`}
           >
-            View projects <IoArrowDownOutline size={16} aria-hidden="true" />
+            <RollText text="View projects" alt="#fff" /> <IoArrowDownOutline size={16} aria-hidden="true" />
           </button>
   
           <button
@@ -187,7 +188,7 @@ function Hero() {
             )}
             {downloadStatus === 'success' && (<><IoCheckmarkCircleOutline size={16} aria-hidden="true" />Downloaded!</>)}
             {downloadStatus === 'error' && (<><IoAlertCircleOutline size={16} aria-hidden="true" />File not found</>)}
-            {downloadStatus === 'idle' && (<><IoDownloadOutline size={16} aria-hidden="true" />Download CV</>)}
+            {downloadStatus === 'idle' && (<><IoDownloadOutline size={16} aria-hidden="true" /><RollText text="Download CV" /></>)}
           </button>
         </div>
       </section>

@@ -1,3 +1,4 @@
+import RollText from './RollText';
 import { scrollToTarget } from '../lib/motion';
 
 const NAV_HEIGHT = 64;
@@ -44,7 +45,7 @@ function Footer() {
                 {pageLinks.map((item) => (
                   <li key={item.id}>
                     <a href={`#${item.id}`} onClick={(e) => go(e, item.id)} className={link}>
-                      {item.label}
+                      <RollText text={item.label} />
                     </a>
                   </li>
                 ))}
@@ -57,7 +58,7 @@ function Footer() {
                 {followLinks.map((item) => (
                   <li key={item.label}>
                     <a href={item.link} target="_blank" rel="noopener noreferrer" className={link}>
-                      {item.label}
+                      <RollText text={item.label} />
                     </a>
                   </li>
                 ))}
