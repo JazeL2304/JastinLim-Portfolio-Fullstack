@@ -1,4 +1,6 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { gsap, prefersReducedMotion } from '../lib/motion';
 import {
   IoCloseOutline,
   IoChevronForwardOutline,
@@ -153,10 +155,85 @@ function IssuerFolder({ group, open, onToggle }) {
   );
 }
 
+// ─── Hover preview ─────────────────────────────────────────────────
+// A certificate image that trails the mouse over list rows. Mouse only: touch and coarse pointers get nothing.
+// Rendered in <body> so `position: fixed` is not trapped by a transformed ancestor.
+const FINE_POINTER = '(hover: hover) and (pointer: fine)';
+const PREVIEW_W = 280;
+const GAP = 24;
+
+function useCursorPreview() {
+  const boxRef = useRef(null);
+  const imgRef = useRef(null);
+  const moveRef = useRef(null);
+
+  useEffect(() => {
+    const box = boxRef.current;
+    gsap.set(box, { autoAlpha: 0, scale: 0.6, transformOrigin: '0% 50%' });
+    const xTo = gsap.quickTo(box, 'x', { duration: 0.35, ease: 'power3' });
+    const yTo = gsap.quickTo(box, 'y', { duration: 0.35, ease: 'power3' });
+    moveRef.current = { xTo, yTo };
+    return () => gsap.killTweensOf(box);
+  }, []);
+
+  const place = (e, instant) => {
+    const box = boxRef.current;
+    const h = box.offsetHeight || 200;
+    const right = e.clientX + GAP + PREVIEW_W < window.innerWidth;
+    const x = right ? e.clientX + GAP : e.clientX - GAP - PREVIEW_W;
+    const y = Math.min(Math.max(e.clientY - h / 2, 72), window.innerHeight - h - 8);
+    if (instant || prefersReducedMotion()) gsap.set(box, { x, y, transformOrigin: right ? '0% 50%' : '100% 50%' });
+    else { moveRef.current.xTo(x); moveRef.current.yTo(y); }
+  };
+
+  const hide = useCallback(() => {
+    const reduced = prefersReducedMotion();
+    gsap.to(boxRef.current, { autoAlpha: 0, scale: reduced ? 1 : 0.6, duration: reduced ? 0.15 : 0.2, ease: 'power2.in', overwrite: 'auto' });
+  }, []);
+
+  const rowProps = (cert) => ({
+    onPointerEnter: (e) => {
+      if (e.pointerType !== 'mouse' || !window.matchMedia(FINE_POINTER).matches) return;
+      imgRef.current.src = cert.image;
+      place(e, true);
+      const reduced = prefersReducedMotion();
+      gsap.fromTo(
+        boxRef.current,
+        { autoAlpha: 0, scale: reduced ? 1 : 0.6 },
+        { autoAlpha: 1, scale: 1, duration: reduced ? 0.15 : 0.3, ease: 'back.out(1.6)', overwrite: 'auto' },
+      );
+    },
+    onPointerMove: (e) => {
+      if (e.pointerType === 'mouse') place(e, false);
+    },
+    onPointerLeave: hide,
+  });
+
+  const preview = createPortal(
+    <div
+      ref={boxRef}
+      aria-hidden="true"
+      className="pointer-events-none fixed left-0 top-0 z-[9000] border-[3px] border-black bg-white shadow-[6px_6px_0_#000]"
+      style={{ width: PREVIEW_W, visibility: 'hidden' }}
+    >
+      <img ref={imgRef} alt="" className="block h-auto w-full" />
+    </div>,
+    document.body,
+  );
+
+  return { preview, rowProps, hide };
+}
+
 // ─── Main Component ────────────────────────────────────────────────
 function Certificate() {
   const [selectedCert, setSelectedCert] = useState(null);
   const [openIssuer, setOpenIssuer] = useState(null);
+  const { preview, rowProps, hide: hidePreview } = useCursorPreview();
+
+  // A row can unmount under the cursor (list closed or swapped) without a pointerleave.
+  useEffect(() => {
+    hidePreview();
+  }, [openIssuer, hidePreview]);
 
   return (
     <section
@@ -165,6 +242,7 @@ function Certificate() {
       style={{ fontFamily: "'Space Grotesk', sans-serif" }}
     >
       <CertModal cert={selectedCert} onClose={() => setSelectedCert(null)} />
+      {preview}
 
       <div className="mx-auto max-w-[1200px]">
         <div className="mb-16 flex flex-wrap items-end justify-between gap-6">
@@ -215,7 +293,11 @@ function Certificate() {
                   <li key={c.id} data-reveal-item className="border-b-2 border-[#eee] last:border-b-0">
                     <button
                       type="button"
-                      onClick={() => setSelectedCert(c)}
+                      {...rowProps(c)}
+                      onClick={() => {
+                        hidePreview();
+                        setSelectedCert(c);
+                      }}
                       className="flex w-full cursor-pointer items-center gap-4 bg-white px-5 py-4 text-left transition-colors duration-150 hover:bg-[#f5f5f5] motion-reduce:transition-none"
                     >
                       <IoRibbonOutline size={20} className="shrink-0 text-[#CC2900]" aria-hidden="true" />
