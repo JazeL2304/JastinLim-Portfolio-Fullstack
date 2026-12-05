@@ -192,7 +192,7 @@ function HeroReveal({ className = '', style }) {
 
   if (reduced) {
     return (
-      <div className={className} style={{ aspectRatio: '3 / 4', ...style }}>
+      <div data-cursor-hide className={className} style={{ aspectRatio: '3 / 4', ...style }}>
         <img src={halftoneSrc} alt="Jastin Lim" className="block h-full w-full object-contain" draggable="false" />
       </div>
     );
@@ -201,6 +201,7 @@ function HeroReveal({ className = '', style }) {
   return (
     <div
       ref={wrapRef}
+      data-cursor-hide
       className={`relative select-none ${className}`}
       style={{ aspectRatio: '3 / 4', touchAction: 'pan-y', ...style }}
     >

@@ -1,130 +1,129 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
+import { gsap } from '../lib/motion';
+
+// Contextual neubrutalism cursor (mounted by App only for a fine pointer).
+// - default: 10px orange square with a hard black shadow, trailing the pointer (quickTo, 0.25s)
+// - [data-cursor="LABEL"]: a black label with the text, scaled and faded in
+// - other links and buttons: a 28px transparent square with a black border
+// - text fields and [data-cursor-hide] (the hero photo): hidden, the native text cursor shows in fields
+// - mouse down: scale 0.8 until mouse up
+// It never takes pointer events. The native cursor is hidden through html.has-custom-cursor (index.css).
+const TEXT_FIELDS = 'input, textarea, [contenteditable="true"]';
+const LINKS = 'a, button, [role="button"], label, summary, select';
+const T = { duration: 0.25, ease: 'power3.out', overwrite: 'auto' };
+
+const BOX = {
+  default: { width: 10, height: 10, backgroundColor: 'rgba(255, 51, 0, 1)', borderWidth: 0, boxShadow: '3px 3px 0px #000', autoAlpha: 1, scale: 1 },
+  // A black border alone would vanish on the black sections, so the link square keeps an orange hard shadow.
+  link: { width: 28, height: 28, backgroundColor: 'rgba(255, 51, 0, 0)', borderWidth: 2, boxShadow: '3px 3px 0px #FF3300', autoAlpha: 1, scale: 1 },
+  off: { autoAlpha: 0, scale: 0.4 },
+};
+
+function resolve(el) {
+  if (!el || !el.closest) return ['default'];
+  if (el.closest(TEXT_FIELDS) || el.closest('[data-cursor-hide]')) return ['hidden'];
+  const tagged = el.closest('[data-cursor]');
+  if (tagged) return ['label', tagged.dataset.cursor];
+  if (el.closest(LINKS)) return ['link'];
+  return ['default'];
+}
 
 function CustomCursor() {
-  const dotRef = useRef(null);
-  const ringRef = useRef(null);
-  const [isHovering, setIsHovering] = useState(false);
-  const [mounted, setMounted] = useState(false);
-  
+  const rootRef = useRef(null);
+  const pressRef = useRef(null);
+  const boxRef = useRef(null);
+  const labelRef = useRef(null);
+  const textRef = useRef(null);
+
   useEffect(() => {
-    setMounted(true);
-    const dot = dotRef.current;
-    const ring = ringRef.current;
-    if (!dot || !ring) return;
+    const root = rootRef.current;
+    const press = pressRef.current;
+    const box = boxRef.current;
+    const label = labelRef.current;
+    const html = document.documentElement;
+    html.classList.add('has-custom-cursor');
 
-    let mouseX = 0;
-    let mouseY = 0;
-    let ringX = 0;
-    let ringY = 0;
-    
-    const onMouseMove = (e) => {
-      mouseX = e.clientX;
-      mouseY = e.clientY;
-      
-      // Dot follows instantly
-      dot.style.transform = `translate(${mouseX}px, ${mouseY}px)`;
-      dot.style.opacity = '1';
-      ring.style.opacity = '1';
+    gsap.set([box, label], { xPercent: -50, yPercent: -50 });
+    gsap.set(box, BOX.default);
+    gsap.set(label, { autoAlpha: 0, scale: 0.6 });
+    gsap.set(root, { autoAlpha: 0 });
+
+    const xTo = gsap.quickTo(root, 'x', { duration: 0.25, ease: 'power3.out' });
+    const yTo = gsap.quickTo(root, 'y', { duration: 0.25, ease: 'power3.out' });
+
+    let mode = 'default';
+    let text = '';
+    let shown = false;
+    let last = null;
+
+    const setMode = ([next, nextText = '']) => {
+      if (next === mode && nextText === text) return;
+      mode = next;
+      text = nextText;
+      if (next === 'label') textRef.current.textContent = nextText;
+      gsap.to(box, { ...(BOX[next] || BOX.off), ...T });
+      gsap.to(label, next === 'label' ? { autoAlpha: 1, scale: 1, ...T } : { autoAlpha: 0, scale: 0.6, ...T });
     };
 
-    let rafId = 0;
-    const loop = () => {
-      // Ring follows with slight delay (increased speed from 0.2 to 0.4)
-      ringX += (mouseX - ringX) * 0.4;
-      ringY += (mouseY - ringY) * 0.4;
-
-      ring.style.transform = `translate(${ringX}px, ${ringY}px)`;
-      rafId = requestAnimationFrame(loop);
-    };
-
-    window.addEventListener('mousemove', onMouseMove);
-    rafId = requestAnimationFrame(loop);
-
-    // Add global style to hide default cursor
-    const style = document.createElement('style');
-    style.innerHTML = `
-      * {
-        cursor: none !important;
+    const onMove = (e) => {
+      if (e.pointerType && e.pointerType !== 'mouse') return;
+      last = [e.clientX, e.clientY];
+      if (!shown) {
+        shown = true;
+        gsap.set(root, { x: e.clientX, y: e.clientY });
+        gsap.to(root, { autoAlpha: 1, duration: 0.2, overwrite: 'auto' });
       }
-    `;
-    document.head.appendChild(style);
-
-    // Hover logic
-    const handleMouseOver = (e) => {
-      const target = e.target;
-      if (
-        target.tagName.toLowerCase() === 'a' ||
-        target.tagName.toLowerCase() === 'button' ||
-        target.closest('a') ||
-        target.closest('button') ||
-        target.classList.contains('nb-btn')
-      ) {
-        setIsHovering(true);
-      }
+      xTo(e.clientX);
+      yTo(e.clientY);
+      setMode(resolve(e.target));
     };
-
-    const handleMouseOut = () => {
-      setIsHovering(false);
+    // Scrolling moves content under a still pointer: re-check what is under it.
+    const onScroll = () => {
+      if (last) setMode(resolve(document.elementFromPoint(last[0], last[1])));
     };
+    const onLeave = () => {
+      shown = false;
+      gsap.to(root, { autoAlpha: 0, duration: 0.2, overwrite: 'auto' });
+    };
+    const onDown = () => gsap.to(press, { scale: 0.8, duration: 0.15, ease: 'power3.out', overwrite: 'auto' });
+    const onUp = () => gsap.to(press, { scale: 1, duration: 0.25, ease: 'power3.out', overwrite: 'auto' });
 
-    window.addEventListener('mouseover', handleMouseOver);
-    window.addEventListener('mouseout', handleMouseOut);
-    
+    window.addEventListener('pointermove', onMove, { passive: true });
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('mousedown', onDown);
+    window.addEventListener('mouseup', onUp);
+    html.addEventListener('mouseleave', onLeave);
+
     return () => {
-      cancelAnimationFrame(rafId);
-      window.removeEventListener('mousemove', onMouseMove);
-      window.removeEventListener('mouseover', handleMouseOver);
-      window.removeEventListener('mouseout', handleMouseOut);
-      if (document.head.contains(style)) {
-        document.head.removeChild(style);
-      }
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('mousedown', onDown);
+      window.removeEventListener('mouseup', onUp);
+      html.removeEventListener('mouseleave', onLeave);
+      html.classList.remove('has-custom-cursor');
+      gsap.killTweensOf([root, press, box, label]);
     };
-  }, [mounted]);
-
-  if (!mounted) return null;
+  }, []);
 
   return createPortal(
-    <>
-      {/* Exact pointer (instant) */}
-      <div
-        ref={dotRef}
-        style={{
-          position: 'fixed',
-          top: '-4px', // center the 8px dot
-          opacity: 0, // hidden until the first mouse move
-          left: '-4px',
-          width: '8px',
-          height: '8px',
-          backgroundColor: '#FF3300',
-          borderRadius: '50%',
-          pointerEvents: 'none',
-          zIndex: 10000,
-          mixBlendMode: 'difference',
-        }}
-      />
-      {/* Trailing ring */}
-      <div
-        ref={ringRef}
-        style={{
-          position: 'fixed',
-          top: '-16px', // center the 32px ring
-          opacity: 0,
-          left: '-16px',
-          width: '32px',
-          height: '32px',
-          borderRadius: '50%',
-          border: '2px solid #FF3300',
-          backgroundColor: isHovering ? 'rgba(255, 51, 0, 0.2)' : 'transparent',
-          transform: `scale(${isHovering ? 1.5 : 1})`,
-          pointerEvents: 'none',
-          zIndex: 9999,
-          transition: 'width 0.2s, height 0.2s, background-color 0.2s, transform 0.2s',
-          mixBlendMode: 'difference',
-        }}
-      />
-    </>,
-    document.body
+    <div
+      ref={rootRef}
+      aria-hidden="true"
+      className="pointer-events-none fixed left-0 top-0 z-[2147483647]"
+      style={{ fontFamily: "'Space Grotesk', sans-serif" }}
+    >
+      <div ref={pressRef}>
+        <div ref={boxRef} className="absolute left-0 top-0 box-border border-solid border-black" />
+        <div
+          ref={labelRef}
+          className="absolute left-0 top-0 whitespace-nowrap border-2 border-white bg-black px-[10px] py-[6px] text-[11px] font-bold uppercase leading-none tracking-[0.08em] text-white shadow-[3px_3px_0_#FF3300]"
+        >
+          <span ref={textRef} />
+        </div>
+      </div>
+    </div>,
+    document.body,
   );
 }
 

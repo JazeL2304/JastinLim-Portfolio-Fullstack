@@ -257,7 +257,7 @@ function AboutIntro() {
             data-depth={depth}
             className={`z-20 motion-safe:absolute ${pos} ${mobile ? '' : 'max-md:hidden'}`}
           >
-            <div data-sticker-drag className="cursor-grab touch-none select-none active:cursor-grabbing">
+            <div data-sticker-drag data-cursor="DRAG" className="cursor-grab touch-none select-none active:cursor-grabbing">
               <div
                 className={`${size} [rotate:var(--rot)] transition-[rotate,scale] duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:scale-110 hover:[rotate:var(--hot)] motion-reduce:transition-none`}
                 style={{ '--rot': rot, '--hot': hot }}

@@ -335,7 +335,7 @@ export default function Lanyard({
   }, []);
 
   return (
-    <div ref={hostRef} className="absolute inset-0">
+    <div ref={hostRef} data-cursor="DRAG" className="absolute inset-0">
     {frame && (
     <Canvas
       eventSource={hostRef}

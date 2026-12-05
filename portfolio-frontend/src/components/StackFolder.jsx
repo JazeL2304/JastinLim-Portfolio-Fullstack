@@ -20,6 +20,7 @@ function StackFolder({ tab, images, open, onToggle, controls, label, children })
       aria-expanded={open}
       aria-controls={controls}
       aria-label={label}
+      data-cursor="OPEN"
       className="group relative block h-[360px] w-full cursor-pointer bg-transparent p-0 text-left focus-visible:outline-[3px] focus-visible:outline-offset-4 focus-visible:outline-black"
       style={{ fontFamily: "'Space Grotesk', sans-serif" }}
     >

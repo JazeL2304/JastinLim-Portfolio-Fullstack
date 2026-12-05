@@ -20,6 +20,19 @@
   border-radius: 50% !important;
 }
 
+/* Custom cursor (CustomCursor.jsx adds the class for a fine pointer only): hide the native cursor,
+   except the text cursor in fields, where the custom one hides itself. */
+@media (pointer: fine) {
+  html.has-custom-cursor,
+  html.has-custom-cursor * {
+    cursor: none !important;
+  }
+
+  html.has-custom-cursor :is(input, textarea, [contenteditable='true']) {
+    cursor: text !important;
+  }
+}
+
 /* RollText (Lando technique): a word clips to exactly one line-height; each letter's copy is its own
    text-shadow one line-height below, so translateY(-100%) shows the copy exactly in place.
    em values are the fallback where the lh unit is not supported. */

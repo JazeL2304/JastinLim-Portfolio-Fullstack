@@ -240,6 +240,7 @@ const ProjectCard = memo(function ProjectCard({ project, onOpen }) {
       data-reveal-item
       onClick={() => onOpen(project.id)}
       aria-label={`${project.title}, view details`}
+      data-cursor="VIEW"
       className="nb-press group flex w-full cursor-pointer flex-col sm:w-[calc((100%-1.5rem)/2)] lg:w-[calc((100%-3rem)/3)] border-[3px] border-black bg-white p-0 text-left shadow-[5px_5px_0_#000] transition-[transform,box-shadow] duration-150 hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[3px_3px_0_#000] motion-reduce:transition-none focus-visible:outline-[3px] focus-visible:outline-offset-4 focus-visible:outline-black"
     >
       <span className="block aspect-[16/10] w-full overflow-hidden border-b-[3px] border-black bg-[#111]">
@@ -355,7 +356,7 @@ function Projects() {
               controls="project-album"
               label={`${a.category}, ${a.items.length} projects`}
             >
-              <span className="text-[clamp(30px,3.6vw,44px)] font-black leading-[0.9] tracking-[-0.04em]"><RollText text={a.category} className="leading-[1.05]" /></span>
+              <span className="text-[clamp(30px,3.6vw,44px)] font-black leading-[0.9] tracking-[-0.04em]"><RollText text={a.category} className="leading-[1.15]" /></span>
             </StackFolder>
             </div>
           ))}

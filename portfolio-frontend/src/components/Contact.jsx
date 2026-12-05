@@ -234,6 +234,7 @@ function Contact() {
               <button
                 type="submit"
                 disabled={loading}
+                data-cursor="SEND"
                 className="nb-press inline-flex cursor-pointer items-center gap-2 border-[3px] border-black bg-[#FF3300] px-8 py-4 text-[13px] font-bold uppercase tracking-[0.06em] text-black shadow-[5px_5px_0_#fff] transition-[transform,box-shadow] duration-150 hover:translate-x-[3px] hover:translate-y-[3px] hover:shadow-[2px_2px_0_#fff] disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:transition-none"
               >
                 {loading ? (
