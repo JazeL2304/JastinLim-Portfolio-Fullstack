@@ -163,11 +163,14 @@ function About() {
             {timeline.map((item) => (
               <li
                 key={item.title + item.org}
-                className={`grid items-center gap-5 border-[3px] border-black bg-white p-5 sm:grid-cols-[112px_1fr] sm:gap-8 md:p-6 ${
+                className={`grid items-center gap-5 border-[3px] border-black bg-white p-5 sm:grid-cols-[140px_1fr] sm:gap-8 md:p-6 ${
                   item.active ? 'shadow-[6px_6px_0_#FF3300]' : 'shadow-[5px_5px_0_#000]'
                 }`}
               >
-                <img src={item.logo} alt={item.org} loading="lazy" className="block h-auto max-h-20 w-auto max-w-[112px] object-contain" />
+                {/* Fixed 140px logo column; every logo, tall (UMN) or wide, is centred in a 64px-high box. */}
+                <div className="flex h-16 w-[140px] items-center justify-center">
+                  <img src={item.logo} alt={item.org} loading="lazy" className="block h-full w-full object-contain object-center" />
+                </div>
                 <div>
                   <div className="mb-1 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
                     <h4 className="m-0 text-[18px] font-black tracking-[-0.02em] text-black">{item.title}</h4>
