@@ -6,22 +6,14 @@ import {
 } from 'react-icons/io5';
 import { certificates, issuers } from '../data/certificates';
 import StackFolder from './StackFolder';
+import RevealPanel from './RevealPanel';
+import ModalShell from './ModalShell';
 
 // ─── Detail Modal ──────────────────────────────────────────────────
 function CertModal({ cert, onClose }) {
-  if (!cert) return null;
   return (
-    <div
-      style={{
-        position: 'fixed', inset: 0, zIndex: 9999,
-        background: 'rgba(0,0,0,0.75)',
-        display: 'flex', alignItems: 'center', justifyContent: 'center',
-        padding: '20px',
-      }}
-      onClick={onClose}
-    >
+    <ModalShell data={cert} onClose={onClose} label="Certificate details" render={(cert) => (
       <div
-        onClick={(e) => e.stopPropagation()}
         style={{
           background: '#fff',
           border: '3px solid #000',
@@ -102,7 +94,7 @@ function CertModal({ cert, onClose }) {
           </p>
         </div>
       </div>
-    </div>
+    )} />
   );
 }
 
@@ -165,7 +157,6 @@ function IssuerFolder({ group, open, onToggle }) {
 function Certificate() {
   const [selectedCert, setSelectedCert] = useState(null);
   const [openIssuer, setOpenIssuer] = useState(null);
-  const openGroup = ISSUERS.find((g) => g.issuer === openIssuer);
 
   return (
     <section
@@ -199,9 +190,13 @@ function Certificate() {
           ))}
         </div>
 
-        <div id="issuer-certificates" aria-live="polite">
-          {openGroup && (
-            <div className="mt-12 border-[3px] border-black bg-white shadow-[8px_8px_0_#000]">
+        <RevealPanel
+          id="issuer-certificates"
+          activeKey={openIssuer}
+          render={(issuer) => {
+            const openGroup = ISSUERS.find((g) => g.issuer === issuer);
+            return (
+            <div className="border-[3px] border-black bg-white shadow-[8px_8px_0_#000]">
               <div className="flex items-center justify-between border-b-[3px] border-black bg-black px-5 py-3 text-white">
                 <h3 className="m-0 text-[13px] font-bold uppercase tracking-[0.12em]">
                   {openGroup.issuer} / {openGroup.certs.length}
@@ -217,7 +212,7 @@ function Certificate() {
               </div>
               <ul className="m-0 list-none p-0">
                 {openGroup.certs.map((c) => (
-                  <li key={c.id} className="border-b-2 border-[#eee] last:border-b-0">
+                  <li key={c.id} data-reveal-item className="border-b-2 border-[#eee] last:border-b-0">
                     <button
                       type="button"
                       onClick={() => setSelectedCert(c)}
@@ -232,8 +227,9 @@ function Certificate() {
                 ))}
               </ul>
             </div>
-          )}
-        </div>
+            );
+          }}
+        />
       </div>
     </section>
   );

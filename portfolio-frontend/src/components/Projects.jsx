@@ -1,6 +1,7 @@
 import { useState, useMemo, useCallback, memo } from 'react';
 import StackFolder from './StackFolder';
 import RevealPanel from './RevealPanel';
+import ModalShell from './ModalShell';
 import {
   IoLogoGithub,
   IoOpenOutline,
@@ -14,24 +15,14 @@ import { SiFigma } from 'react-icons/si';
 import { projects as PROJECTS } from '../data/projects';
 
 // Modal
-const Modal = memo(({ show, onClose, message }) => {
-  if (!show) return null;
-  return (
-    <div
-      style={{
-        position: 'fixed',
-        inset: 0,
-        zIndex: 10000,
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: '16px',
-      }}
-    >
-      <div
-        style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.7)' }}
-        onClick={onClose}
-      />
+const Modal = memo(({ show, onClose, message }) => (
+  <ModalShell
+    data={show ? message : null}
+    onClose={onClose}
+    zIndex={10000}
+    backdrop="rgba(0,0,0,0.7)"
+    label="Notice"
+    render={(msg) => (
       <div
         style={{
           position: 'relative',
@@ -83,31 +74,21 @@ const Modal = memo(({ show, onClose, message }) => {
             fontFamily: "'Space Grotesk', sans-serif",
           }}
         >
-          {message}
+          {msg}
         </p>
         <button className="nb-btn" style={{ width: '100%', justifyContent: 'center' }} onClick={onClose}>
           GOT IT
         </button>
       </div>
-    </div>
-  );
-});
+    )}
+  />
+));
 
 // ─── Project Detail Modal ────────────────────────────────────────
 const ProjectDetailModal = memo(function ProjectDetailModal({ project, onClose, handleLinkClick }) {
-  if (!project) return null;
   return (
-    <div
-      style={{
-        position: 'fixed', inset: 0, zIndex: 9999,
-        background: 'rgba(0,0,0,0.75)',
-        display: 'flex', alignItems: 'center', justifyContent: 'center',
-        padding: '20px',
-      }}
-      onClick={onClose}
-    >
+    <ModalShell data={project} onClose={onClose} label="Project details" render={(project) => (
       <div
-        onClick={(e) => e.stopPropagation()}
         style={{
           background: '#fff',
           border: '3px solid #000',
@@ -235,7 +216,7 @@ const ProjectDetailModal = memo(function ProjectDetailModal({ project, onClose, 
           </div>
         </div>
       </div>
-    </div>
+    )} />
   );
 });
 
@@ -253,7 +234,7 @@ const ProjectCard = memo(function ProjectCard({ project, onOpen }) {
       data-reveal-item
       onClick={() => onOpen(project.id)}
       aria-label={`${project.title}, view details`}
-      className="group flex h-full w-full cursor-pointer flex-col border-[3px] border-black bg-white p-0 text-left shadow-[5px_5px_0_#000] transition-[transform,box-shadow] duration-150 hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[3px_3px_0_#000] active:translate-x-[3px] active:translate-y-[3px] active:shadow-[2px_2px_0_#000] motion-reduce:transition-none focus-visible:outline-[3px] focus-visible:outline-offset-4 focus-visible:outline-black"
+      className="nb-press group flex h-full w-full cursor-pointer flex-col border-[3px] border-black bg-white p-0 text-left shadow-[5px_5px_0_#000] transition-[transform,box-shadow] duration-150 hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[3px_3px_0_#000] motion-reduce:transition-none focus-visible:outline-[3px] focus-visible:outline-offset-4 focus-visible:outline-black"
     >
       <span className="block aspect-[16/10] w-full overflow-hidden border-b-[3px] border-black bg-[#111]">
         {project.image ? (

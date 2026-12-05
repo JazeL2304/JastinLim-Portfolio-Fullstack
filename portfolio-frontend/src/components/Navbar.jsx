@@ -15,7 +15,7 @@ const navItems = [
 ];
 
 const resumeBtn =
-  'inline-flex items-center justify-center bg-[#FF3300] text-black border-[3px] border-black ' +
+  'nb-press inline-flex items-center justify-center bg-[#FF3300] text-black border-[3px] border-black ' +
   'px-5 py-2 text-[12px] font-bold tracking-[0.08em] uppercase cursor-pointer ' +
   'shadow-[4px_4px_0_#fff] transition-[transform,box-shadow] duration-150 ' +
   'hover:translate-x-[3px] hover:translate-y-[3px] hover:shadow-[2px_2px_0_#fff] ' +

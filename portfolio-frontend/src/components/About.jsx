@@ -56,7 +56,7 @@ const timeline = [
 ];
 
 const pressable =
-  'transition-[transform,box-shadow] duration-150 motion-reduce:transition-none hover:translate-x-[3px] hover:translate-y-[3px]';
+  'nb-press transition-[transform,box-shadow] duration-150 motion-reduce:transition-none hover:translate-x-[3px] hover:translate-y-[3px]';
 
 function About() {
   return (

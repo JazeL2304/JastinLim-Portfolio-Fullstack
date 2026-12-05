@@ -24,7 +24,7 @@ function SectionBlocks() {
             key={b.id}
             href={`#${b.id}`}
             onClick={(e) => go(e, b.id)}
-            className={`group flex min-h-[260px] flex-col justify-between border-[3px] border-black p-6 no-underline shadow-[8px_8px_0_#000] transition-[transform,box-shadow] duration-150 hover:translate-x-[3px] hover:translate-y-[3px] hover:shadow-[2px_2px_0_#000] focus-visible:outline-[3px] focus-visible:outline-offset-4 focus-visible:outline-black motion-reduce:transition-none md:min-h-[360px] md:p-8 ${b.tone}`}
+            className={`nb-press group flex min-h-[260px] flex-col justify-between border-[3px] border-black p-6 no-underline shadow-[8px_8px_0_#000] transition-[transform,box-shadow] duration-150 hover:translate-x-[3px] hover:translate-y-[3px] hover:shadow-[2px_2px_0_#000] focus-visible:outline-[3px] focus-visible:outline-offset-4 focus-visible:outline-black motion-reduce:transition-none md:min-h-[360px] md:p-8 ${b.tone}`}
           >
             <span className="flex items-center justify-between text-[11px] font-bold uppercase tracking-[0.15em]">
               / {b.count} {b.unit}

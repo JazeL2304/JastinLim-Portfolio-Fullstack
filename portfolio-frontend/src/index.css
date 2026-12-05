@@ -56,9 +56,15 @@ body, html, #root {
   box-shadow: 2px 2px 0 #000;
 }
 
-.nb-btn:active {
-  transform: translate(4px, 4px);
-  box-shadow: none;
+/* Pressed: shift 3px into the hard shadow, which flattens. Uses `translate` so it replaces
+   Tailwind's hover translate instead of adding to it. Reduced motion: a short dim instead. */
+@media (prefers-reduced-motion: no-preference) {
+  .nb-btn:active,
+  .nb-press:active {
+    transform: none !important;
+    translate: 3px 3px !important;
+    box-shadow: none !important;
+  }
 }
 
 .nb-btn-outline {
@@ -134,8 +140,17 @@ canvas {
 /* ============================================ */
 
 @media (prefers-reduced-motion: reduce) {
-  .nb-btn,
   .app-main-content {
     transition: none !important;
+  }
+
+  .nb-btn,
+  .nb-press {
+    transition: opacity 0.15s !important;
+  }
+
+  .nb-btn:active,
+  .nb-press:active {
+    opacity: 0.7;
   }
 }

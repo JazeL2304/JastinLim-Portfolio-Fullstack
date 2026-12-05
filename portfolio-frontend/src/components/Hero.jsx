@@ -23,7 +23,7 @@ const giantWord =
   'text-[clamp(88px,17vw,250px)]';
 
 const btnBase =
-  'inline-flex items-center justify-center gap-2 border-[3px] border-black px-6 py-3 ' +
+  'nb-press inline-flex items-center justify-center gap-2 border-[3px] border-black px-6 py-3 ' +
   'text-[13px] font-bold uppercase tracking-[0.06em] text-black cursor-pointer ' +
   'transition-[transform,box-shadow] duration-150 motion-reduce:transition-none ' +
   'hover:translate-x-[3px] hover:translate-y-[3px] ' +

@@ -10,24 +10,16 @@ import {
   IoCloseOutline,
 } from 'react-icons/io5';
 import myPhoto from '../assets/photo/FOTO_JASTIN_1.webp';
+import ModalShell from './ModalShell';
 
 const Lanyard = lazy(() => import('./Lanyard'));
 
 // ─── Result Modal ──────────────────────────────────────────────────
-function ResultModal({ type, message, onClose }) {
-  if (!type) return null;
-  const isSuccess = type === 'success';
+function ResultModal({ modal, onClose }) {
   return (
-    <div
-      style={{
-        position: 'fixed', inset: 0, zIndex: 9999,
-        display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px',
-      }}
-    >
-      <div
-        style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.8)' }}
-        onClick={onClose}
-      />
+    <ModalShell data={modal} onClose={onClose} backdrop="rgba(0,0,0,0.8)" label="Message status" render={({ type, message }) => {
+      const isSuccess = type === 'success';
+      return (
       <div
         style={{
           position: 'relative',
@@ -71,7 +63,8 @@ function ResultModal({ type, message, onClose }) {
           GOT IT
         </button>
       </div>
-    </div>
+      );
+    }} />
   );
 }
 
@@ -169,7 +162,7 @@ function Contact() {
       className="bg-black px-5 py-24 text-white md:px-10 md:py-32"
       style={{ fontFamily: "'Space Grotesk', sans-serif" }}
     >
-      <ResultModal type={modal?.type} message={modal?.message} onClose={() => setModal(null)} />
+      <ResultModal modal={modal} onClose={() => setModal(null)} />
 
       <div className="mx-auto max-w-[1200px]">
         <p className="m-0 mb-6 text-[11px] font-bold uppercase tracking-[0.15em] text-white">/ Contact</p>
@@ -195,7 +188,7 @@ function Contact() {
                       href={link}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center gap-4 border-[3px] border-white bg-[#111] p-4 text-white no-underline shadow-[5px_5px_0_#FF3300] transition-[transform,box-shadow] duration-150 hover:translate-x-[3px] hover:translate-y-[3px] hover:shadow-[2px_2px_0_#FF3300] motion-reduce:transition-none"
+                      className="nb-press flex items-center gap-4 border-[3px] border-white bg-[#111] p-4 text-white no-underline shadow-[5px_5px_0_#FF3300] transition-[transform,box-shadow] duration-150 hover:translate-x-[3px] hover:translate-y-[3px] hover:shadow-[2px_2px_0_#FF3300] motion-reduce:transition-none"
                     >
                       <Icon size={22} className="shrink-0 text-[#FF3300]" aria-hidden="true" />
                       <span className="min-w-0">
@@ -239,7 +232,7 @@ function Contact() {
               <button
                 type="submit"
                 disabled={loading}
-                className="inline-flex cursor-pointer items-center gap-2 border-[3px] border-black bg-[#FF3300] px-8 py-4 text-[13px] font-bold uppercase tracking-[0.06em] text-black shadow-[5px_5px_0_#fff] transition-[transform,box-shadow] duration-150 hover:translate-x-[3px] hover:translate-y-[3px] hover:shadow-[2px_2px_0_#fff] disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:transition-none"
+                className="nb-press inline-flex cursor-pointer items-center gap-2 border-[3px] border-black bg-[#FF3300] px-8 py-4 text-[13px] font-bold uppercase tracking-[0.06em] text-black shadow-[5px_5px_0_#fff] transition-[transform,box-shadow] duration-150 hover:translate-x-[3px] hover:translate-y-[3px] hover:shadow-[2px_2px_0_#fff] disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:transition-none"
               >
                 {loading ? (
                   <>
