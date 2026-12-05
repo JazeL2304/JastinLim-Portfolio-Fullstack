@@ -173,12 +173,13 @@ function Contact() {
           Let&apos;s build <span className="text-[#FF3300]">something.</span>
         </h2>
 
-        <div className="grid items-start gap-14 lg:grid-cols-[minmax(0,1fr)_500px]">
-          <div>
-            <p className="m-0 mb-10 max-w-[460px] text-[16px] leading-relaxed text-[#888]">
-              Open to internship opportunities, collaborations, or just a conversation about design and code.
-            </p>
+        <p className="m-0 mb-10 max-w-[460px] text-[16px] leading-relaxed text-[#888]">
+          Open to internship opportunities, collaborations, or just a conversation about design and code.
+        </p>
 
+        {/* The lanyard column starts level with the contact boxes. */}
+        <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_440px]">
+          <div>
             <ul className="m-0 mb-14 grid list-none gap-4 p-0 sm:grid-cols-2">
               {contactItems.map(({ label, value, link, ...item }) => {
                 const Icon = item.Icon;
@@ -250,7 +251,7 @@ function Contact() {
           </div>
 
           <div className="flex flex-col items-center">
-            <div className="relative h-[520px] w-full max-w-[500px] lg:h-[650px]">
+            <div className="relative h-[520px] w-full max-w-[440px] lg:h-[600px]">
               <WhenNear fallback={lanyardFallback}>
                 <Lanyard
                   name="Jastin Lim"

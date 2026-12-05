@@ -209,6 +209,7 @@ export default function Lanyard({
 }) {
   const [isVisible, setIsVisible] = useState(true);
   const [isMobile, setIsMobile] = useState(false);
+  const canvasRef = useRef(null);
 
   useEffect(() => {
     // Check if mobile
@@ -219,14 +220,16 @@ export default function Lanyard({
     checkMobile();
     window.addEventListener('resize', checkMobile);
 
+    // Watch this lanyard's own canvas (not the first canvas on the page), with a margin so the
+    // card keeps simulating until it is fully off screen instead of freezing half visible.
     const observer = new IntersectionObserver(
       ([entry]) => {
         setIsVisible(entry.isIntersecting);
       },
-      { threshold: 0.1 }
+      { rootMargin: '200px', threshold: 0 }
     );
 
-    const canvas = document.querySelector('canvas');
+    const canvas = canvasRef.current;
     if (canvas) observer.observe(canvas);
 
     return () => {
@@ -237,6 +240,7 @@ export default function Lanyard({
 
   return (
     <Canvas
+      ref={canvasRef}
       camera={{ position: position, fov: fov }}
       gl={{ 
         alpha: transparent,
