@@ -1,5 +1,6 @@
 import { useId, useRef, useState } from 'react';
 import { gsap, Draggable, useGSAP, REDUCED_MOTION_QUERY, MOTION_OK_QUERY } from '../lib/motion';
+import ContourBackground from './ContourBackground';
 
 const SENTENCES = [
   'I bridge technical backends and impactful frontends.',
@@ -128,6 +129,8 @@ function AboutIntro() {
         });
 
         fills.forEach((fill, i) => tl.to(fill, { scaleX: 1, duration: 1 }, i));
+        // Contour lines turn about 4 degrees and drift up over the whole pin.
+        tl.fromTo(q('[data-contour]'), { rotation: 0, yPercent: 0 }, { rotation: 4, yPercent: -6, duration: 3, transformOrigin: '50% 50%' }, 0);
         [0, 1].forEach((i) => {
           const at = i + 0.75;
           tl.to(lines[i], { yPercent: -110, autoAlpha: 0, duration: 0.25, ease: 'power2.in' }, at);
@@ -170,12 +173,16 @@ function AboutIntro() {
 
           if (motion) {
             q('[data-spin]').forEach((g) => gsap.to(g, { rotation: 360, svgOrigin: '70 70', duration: 18, ease: 'none', repeat: -1 }));
+            // The dashes run slowly along the contour lines (one dash period is 232).
+            gsap.fromTo(q('[data-contour-lines]'), { strokeDashoffset: 0 }, { strokeDashoffset: -464, duration: 40, ease: 'none', repeat: -1 });
           }
 
           let onMove;
           if (parallax) {
-            const movers = q('[data-sticker]').map((el) => ({
-              depth: Number(el.dataset.depth),
+            // Contour lines: at most 12px of cursor parallax (depth 24 over -0.5..0.5).
+            const layers = [...q('[data-sticker]'), ...q('[data-contour-parallax]')];
+            const movers = layers.map((el) => ({
+              depth: el.hasAttribute('data-contour-parallax') ? -24 : Number(el.dataset.depth),
               x: gsap.quickTo(el, 'x', { duration: 0.8, ease: 'power3' }),
               y: gsap.quickTo(el, 'y', { duration: 0.8, ease: 'power3' }),
             }));
@@ -195,7 +202,8 @@ function AboutIntro() {
           return () => {
             drags.forEach((d) => d.kill());
             if (onMove) root.removeEventListener('pointermove', onMove);
-            gsap.set(q('[data-sticker], [data-sticker-drag]'), { clearProps: 'transform' });
+            gsap.set(q('[data-sticker], [data-sticker-drag], [data-contour-parallax]'), { clearProps: 'transform' });
+            gsap.killTweensOf(q('[data-contour-lines]'));
           };
         },
       );
@@ -207,9 +215,11 @@ function AboutIntro() {
     <section
       ref={rootRef}
       aria-labelledby="about-title"
-      className="dot-grid relative flex h-[100svh] min-h-[600px] items-center justify-center overflow-hidden motion-reduce:h-auto motion-reduce:flex-col motion-reduce:py-28"
+      className="relative flex bg-white h-[100svh] min-h-[600px] items-center justify-center overflow-hidden motion-reduce:h-auto motion-reduce:flex-col motion-reduce:py-28"
       style={{ fontFamily: "'Space Grotesk', sans-serif" }}
     >
+      <ContourBackground />
+
       {/* Below 1280px the text column narrows so it clears the stickers on both edges. */}
       <div className="relative z-10 mx-auto w-full max-w-[880px] px-5 text-center motion-safe:md:max-w-[min(560px,calc(100vw-440px))] motion-safe:xl:max-w-[880px]">
         <h2 id="about-title" className="m-0 mb-6 text-[11px] font-bold uppercase tracking-[0.15em] text-black">
