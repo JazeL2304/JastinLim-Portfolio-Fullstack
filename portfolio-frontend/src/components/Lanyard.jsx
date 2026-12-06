@@ -59,7 +59,7 @@ function Walls({ bounds }) {
 
 // Keeps the card the same on-screen size as before the bleed: the camera backs off in proportion to the
 // extra canvas height. Reports the visible half size at z = 0 so walls and drag limits follow resizes.
-function Scene({ baseZ, fov, columnHeight, gravity, isVisible, isMobile, onReady }) {
+function Scene({ baseZ, fov, columnHeight, gravity, isVisible, started, isMobile, onReady }) {
   const { camera, size } = useThree();
   const [bounds, setBounds] = useState(null);
 
@@ -75,15 +75,15 @@ function Scene({ baseZ, fov, columnHeight, gravity, isVisible, isMobile, onReady
 
   if (!bounds) return null;
   return (
-    <Physics gravity={gravity} timeStep={1 / 60} colliders="hull" paused={!isVisible}>
+    <Physics gravity={gravity} timeStep={1 / 60} colliders="hull" paused={!isVisible || !started}>
       <Walls key={`${bounds.halfW}x${bounds.halfH}`} bounds={bounds} />
-      <Band isMobile={isMobile} bounds={bounds} active={isVisible} onReady={onReady} />
+      <Band isMobile={isMobile} bounds={bounds} active={isVisible && started} started={started} onReady={onReady} />
     </Physics>
   );
 }
 
 // Optimized Band component
-const Band = memo(function Band({ maxSpeed = 80, minSpeed = 20, isMobile = false, bounds, active = true, onReady }) {
+const Band = memo(function Band({ maxSpeed = 80, minSpeed = 20, isMobile = false, bounds, active = true, started = true, onReady }) {
   const band = useRef();
   const fixed = useRef();
   const j1 = useRef();
@@ -136,6 +136,33 @@ const Band = memo(function Band({ maxSpeed = 80, minSpeed = 20, isMobile = false
   useRopeJoint(j1, j2, [[0, 0, 0], [0, 0, 0], ROPE]);
   useRopeJoint(j2, j3, [[0, 0, 0], [0, 0, 0], ROPE]);
   useSphericalJoint(j3, card, [[0, 0, 0], [0, ROPE, 0]]);
+
+  // Drop pose (as on the old site): the strap runs sideways from the anchor along the top and the card sits
+  // high up to one side, so once the simulation starts the card falls and swings down on the strap.
+  // Applied on mount and on resizes until the drop starts; the simulation stays paused until then.
+  const posed = useRef(false);
+  useEffect(() => {
+    if (started && posed.current) return;
+    const bodies = [j1, j2, j3, card].map((ref) => ref.current);
+    if (bodies.some((b) => !b)) return;
+    posed.current = true;
+    const top = bounds.halfH + 0.1;
+    const x = Math.max(0, Math.min(2, bounds.halfW - CARD_HALF.x - EDGE));
+    const cardY = bounds.halfH - EDGE - CARD_HALF.y - 0.25;
+    const pose = [
+      { x: x / 3, y: top },
+      { x: (2 * x) / 3, y: top },
+      { x, y: cardY + ROPE },
+      { x, y: cardY },
+    ];
+    bodies.forEach((b, i) => {
+      b.setTranslation({ ...pose[i], z: 0 }, true);
+      b.setRotation({ x: 0, y: 0, z: 0, w: 1 }, true);
+      b.setLinvel({ x: 0, y: 0, z: 0 }, true);
+      b.setAngvel({ x: 0, y: 0, z: 0 }, true);
+    });
+    [j1, j2].forEach((ref) => ref.current.lerped?.copy(ref.current.translation()));
+  }, [started, bounds.halfW, bounds.halfH]);
 
   // Coming back from a paused simulation (scrolled away): drop any leftover velocity, and if the card ended
   // up outside the walls (or anywhere unexpected), hang the chain straight down again from the anchor.
@@ -305,7 +332,10 @@ const Band = memo(function Band({ maxSpeed = 80, minSpeed = 20, isMobile = false
   );
 });
 
+// drop: the section asks for the drop (top of Contact in view). The card falls once that is true and this
+// column is itself at least 30% on screen, only once; before that neither card nor strap is visible.
 export default function Lanyard({ 
+  drop = true,
   position = [0, 0, 25], 
   gravity = [0, -30, 0],
   fov = 22, 
@@ -315,6 +345,8 @@ export default function Lanyard({
   const [isMobile, setIsMobile] = useState(false);
   const [frame, setFrame] = useState(null);
   const [ready, setReady] = useState(false);
+  const [seen, setSeen] = useState(false);
+  const started = drop && seen;
   const handleReady = useCallback(() => requestAnimationFrame(() => setReady(true)), []);
   const hostRef = useRef(null);
 
@@ -360,16 +392,27 @@ export default function Lanyard({
 
     observer.observe(hostRef.current);
 
+    // The drop waits until the column itself is on screen (on phones it sits below the contact boxes).
+    const seenObserver = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.intersectionRatio >= 0.3) {
+          setSeen(true);
+          seenObserver.disconnect();
+        }
+      },
+      { threshold: [0, 0.3, 0.6] }
+    );
+    seenObserver.observe(hostRef.current);
+
     return () => {
       observer.disconnect();
+      seenObserver.disconnect();
       window.removeEventListener('resize', checkMobile);
     };
   }, []);
 
   return (
     <div ref={hostRef} data-cursor="DRAG" className="absolute inset-0">
-    {/* Same thin strap as the Suspense placeholder, kept until the card has faded in. */}
-    {!ready && <span aria-hidden="true" className="absolute left-1/2 top-0 block h-[40%] w-[2px] -translate-x-1/2 bg-[#333]" />}
     {frame && (
     <Canvas
       eventSource={hostRef}
@@ -397,8 +440,8 @@ export default function Lanyard({
         height: 'auto',
         zIndex: 1,
         pointerEvents: 'none',
-        opacity: ready ? 1 : 0,
-        transition: 'opacity 0.4s ease-out',
+        opacity: ready && started ? 1 : 0,
+        transition: 'opacity 0.2s ease-out',
       }}
       frameloop={isVisible ? "always" : "demand"}
       dpr={[1, 2]}
@@ -411,6 +454,7 @@ export default function Lanyard({
         columnHeight={frame.height}
         gravity={gravity}
         isVisible={isVisible}
+        started={started}
         isMobile={isMobile}
         onReady={handleReady}
       />

@@ -36,6 +36,28 @@ function usePrefetchLanyard() {
   }, []);
 }
 
+// True once (and for good) when the element is about 40% in view: 40% of its height, or 40% of the
+// viewport for an element taller than that.
+function useSeenOnce(ref) {
+  const [seen, setSeen] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || seen) return undefined;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.intersectionRatio >= 0.4 || entry.intersectionRect.height >= window.innerHeight * 0.4) {
+          setSeen(true);
+          io.disconnect();
+        }
+      },
+      { threshold: [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.8, 1] },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [ref, seen]);
+  return seen;
+}
+
 // ─── Result Modal ──────────────────────────────────────────────────
 function ResultModal({ modal, onClose }) {
   return (
@@ -169,13 +191,8 @@ function Contact() {
   };
 
   usePrefetchLanyard();
-
-  // Until the 3D card is ready: only a thin static strap, never a photo.
-  const lanyardFallback = (
-    <div aria-hidden="true" className="relative h-full w-full">
-      <span className="absolute left-1/2 top-0 block h-[40%] w-[2px] -translate-x-1/2 bg-[#333]" />
-    </div>
-  );
+  const topRowRef = useRef(null);
+  const dropCard = useSeenOnce(topRowRef);
 
   return (
     <section
@@ -186,22 +203,22 @@ function Contact() {
       <ResultModal modal={modal} onClose={() => setModal(null)} />
 
       <div className="mx-auto max-w-[1200px]">
-        <p className="m-0 mb-6 text-[11px] font-bold uppercase tracking-[0.15em] text-white">/ Contact</p>
-        <h2
-          id="contact-title"
-          className="m-0 mb-16 text-[clamp(64px,11vw,168px)] font-black leading-[0.86] tracking-[-0.05em] text-white"
-        >
-          Let&apos;s build <span className="text-[#FF3300]">something.</span>
-        </h2>
-
-        <p className="m-0 mb-10 max-w-[460px] text-[16px] leading-relaxed text-[#888]">
-          Open to internship opportunities, collaborations, or just a conversation about design and code.
-        </p>
-
-        {/* The lanyard column starts level with the contact boxes. */}
-        <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_440px]">
+        {/* Top row: intro and contact boxes on the left, the 3D lanyard on the right at the same height. */}
+        <div ref={topRowRef} className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_440px]">
           <div>
-            <ul className="m-0 mb-14 grid list-none gap-4 p-0 sm:grid-cols-2">
+            <p className="m-0 mb-6 text-[11px] font-bold uppercase tracking-[0.15em] text-white">/ Contact</p>
+            <h2
+              id="contact-title"
+              className="m-0 mb-10 text-[clamp(64px,11vw,168px)] font-black leading-[0.86] tracking-[-0.05em] text-white lg:text-[clamp(64px,6.6vw,104px)]"
+            >
+              Let&apos;s build <span className="text-[#FF3300]">something.</span>
+            </h2>
+
+            <p className="m-0 mb-10 max-w-[460px] text-[16px] leading-relaxed text-[#888]">
+              Open to internship opportunities, collaborations, or just a conversation about design and code.
+            </p>
+
+            <ul className="m-0 grid list-none gap-4 p-0 sm:grid-cols-2">
               {contactItems.map(({ label, value, link, ...item }) => {
                 const Icon = item.Icon;
                 return (
@@ -222,61 +239,13 @@ function Contact() {
                 );
               })}
             </ul>
-
-            <form onSubmit={sendEmail} className="border-[3px] border-white bg-[#0a0a0a] p-6 shadow-[8px_8px_0_#FF3300] md:p-10">
-              <p className="m-0 mb-2 text-[11px] font-bold uppercase tracking-[0.15em] text-white">/ Send a message</p>
-              <h3 className="m-0 mb-8 text-[clamp(24px,3vw,32px)] font-black tracking-[-0.03em]">Start a conversation.</h3>
-
-              <div className="mb-4 grid gap-4 sm:grid-cols-2">
-                <label>
-                  <span className={fieldLabel}>Full name *</span>
-                  <input type="text" name="name" value={formData.name} onChange={handleChange} required disabled={loading} placeholder="Your name" autoComplete="name" className={field} />
-                </label>
-                <label>
-                  <span className={fieldLabel}>Email address *</span>
-                  <input type="email" name="email" value={formData.email} onChange={handleChange} required disabled={loading} placeholder="your@email.com" autoComplete="email" className={field} />
-                </label>
-              </div>
-              <label className="mb-6 block">
-                <span className={fieldLabel}>Message *</span>
-                <textarea
-                  name="message"
-                  value={formData.message}
-                  onChange={handleChange}
-                  required
-                  disabled={loading}
-                  rows={5}
-                  placeholder="Describe your project or just say hi..."
-                  className={`${field} min-h-[120px] resize-y`}
-                />
-              </label>
-
-              <button
-                type="submit"
-                disabled={loading}
-                data-cursor="SEND"
-                className="nb-press inline-flex cursor-pointer items-center gap-2 border-[3px] border-black bg-[#FF3300] px-8 py-4 text-[13px] font-bold uppercase tracking-[0.06em] text-black shadow-[5px_5px_0_#fff] transition-[transform,box-shadow] duration-150 hover:translate-x-[3px] hover:translate-y-[3px] hover:shadow-[2px_2px_0_#fff] disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:transition-none"
-              >
-                {loading ? (
-                  <>
-                    <span aria-hidden="true" className="nb-circle inline-block h-[14px] w-[14px] animate-spin border-2 border-black border-t-transparent motion-reduce:animate-none" />
-                    Sending...
-                  </>
-                ) : (
-                  <>
-                    <IoSendOutline size={14} aria-hidden="true" />
-                    <RollText text="Send message" />
-                  </>
-                )}
-              </button>
-            </form>
           </div>
 
-          {/* Desktop: the lanyard stays in view (below the 64px navbar) while the form scrolls past. */}
-          <div className="flex flex-col items-center lg:sticky lg:top-[88px]">
-            <div className="relative h-[520px] w-full max-w-[440px] lg:h-[600px]">
-              <WhenNear fallback={lanyardFallback}>
+          <div className="flex flex-col items-center">
+            <div className="relative h-[420px] w-full max-w-[440px] lg:h-auto lg:min-h-[420px] lg:flex-1">
+              <WhenNear fallback={null}>
                 <Lanyard
+                  drop={dropCard}
                   name="Jastin Lim"
                   role="CS Student | Web Developer"
                   location="Tangerang, Indonesia"
@@ -297,6 +266,55 @@ function Contact() {
             <p className="m-0 mt-4 text-[11px] font-bold uppercase tracking-[0.12em] text-[#888]">/ drag to interact</p>
           </div>
         </div>
+
+        {/* Bottom row: the form across the full content width. */}
+        <form onSubmit={sendEmail} className="mt-24 lg:mt-28 border-[3px] border-white bg-[#0a0a0a] p-6 shadow-[8px_8px_0_#FF3300] md:p-10">
+          <p className="m-0 mb-2 text-[11px] font-bold uppercase tracking-[0.15em] text-white">/ Send a message</p>
+          <h3 className="m-0 mb-8 text-[clamp(24px,3vw,32px)] font-black tracking-[-0.03em]">Start a conversation.</h3>
+
+          <div className="mb-4 grid gap-4 sm:grid-cols-2">
+            <label>
+              <span className={fieldLabel}>Full name *</span>
+              <input type="text" name="name" value={formData.name} onChange={handleChange} required disabled={loading} placeholder="Your name" autoComplete="name" className={field} />
+            </label>
+            <label>
+              <span className={fieldLabel}>Email address *</span>
+              <input type="email" name="email" value={formData.email} onChange={handleChange} required disabled={loading} placeholder="your@email.com" autoComplete="email" className={field} />
+            </label>
+          </div>
+          <label className="mb-6 block">
+            <span className={fieldLabel}>Message *</span>
+            <textarea
+              name="message"
+              value={formData.message}
+              onChange={handleChange}
+              required
+              disabled={loading}
+              rows={5}
+              placeholder="Describe your project or just say hi..."
+              className={`${field} min-h-[120px] resize-y`}
+            />
+          </label>
+
+          <button
+            type="submit"
+            disabled={loading}
+            data-cursor="SEND"
+            className="nb-press inline-flex cursor-pointer items-center gap-2 border-[3px] border-black bg-[#FF3300] px-8 py-4 text-[13px] font-bold uppercase tracking-[0.06em] text-black shadow-[5px_5px_0_#fff] transition-[transform,box-shadow] duration-150 hover:translate-x-[3px] hover:translate-y-[3px] hover:shadow-[2px_2px_0_#fff] disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:transition-none"
+          >
+            {loading ? (
+              <>
+                <span aria-hidden="true" className="nb-circle inline-block h-[14px] w-[14px] animate-spin border-2 border-black border-t-transparent motion-reduce:animate-none" />
+                Sending...
+              </>
+            ) : (
+              <>
+                <IoSendOutline size={14} aria-hidden="true" />
+                <RollText text="Send message" />
+              </>
+            )}
+          </button>
+        </form>
       </div>
 
       <style>{`
