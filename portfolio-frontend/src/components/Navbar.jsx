@@ -3,6 +3,7 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { IoLogoGithub } from 'react-icons/io5';
 import cvFile from '../assets/cv/Jastin Lim-resume.pdf';
 import { gsap, scrollToTarget } from '../lib/motion';
+import { useBackgroundMusic } from '../lib/useBackgroundMusic';
 
 const NAV_HEIGHT = 64;
 const GITHUB_URL = 'https://github.com/JazeL2304';
@@ -59,7 +60,45 @@ function ActiveSquiggle({ active }) {
 const focusRing =
   'focus-visible:outline-[3px] focus-visible:outline-offset-4 focus-visible:outline-[#FF3300]';
 
+// Three small bars: they bounce while the music plays and rest when it is off.
+function Equalizer({ playing }) {
+  return (
+    <span aria-hidden="true" className={`flex h-3 items-end gap-[2px] ${playing ? 'eq-on' : ''}`}>
+      {[0, 1, 2].map((i) => (
+        <span key={i} className="eq-bar block h-full w-[3px] bg-current" />
+      ))}
+    </span>
+  );
+}
+
+// compact: between 768 and 1023px the desktop bar has no room for the label, so only the bars show.
+function SoundToggle({ music, compact = false }) {
+  if (!music.available) return null;
+  const text = music.on ? 'Sound on' : 'Sound off';
+  return (
+    <button
+      type="button"
+      onClick={music.toggle}
+      aria-pressed={music.on}
+      aria-label={compact ? text : undefined}
+      className={`nb-press inline-flex cursor-pointer items-center gap-2 whitespace-nowrap border-[3px] px-3 py-[7px] text-[11px] font-bold uppercase tracking-[0.08em] shadow-[3px_3px_0_#FF3300] transition-[transform,box-shadow,background-color,color] duration-150 hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[1px_1px_0_#FF3300] motion-reduce:transition-none ${focusRing} ${
+        music.on ? 'border-white bg-white text-black' : 'border-white bg-black text-white'
+      }`}
+    >
+      <Equalizer playing={music.playing} />
+      {compact ? (
+        <span aria-hidden="true" className="hidden lg:inline">
+          <RollText text={text} />
+        </span>
+      ) : (
+        <RollText text={text} />
+      )}
+    </button>
+  );
+}
+
 function Navbar() {
+  const music = useBackgroundMusic();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState('');
 
@@ -120,14 +159,14 @@ function Navbar() {
           type="button"
           onClick={() => goTo('home')}
           aria-label="Jastin Lim, back to top"
-          className={`cursor-pointer bg-transparent p-0 text-[28px] font-black leading-none tracking-[-0.04em] text-white ${focusRing}`}
+          className={`shrink-0 cursor-pointer whitespace-nowrap bg-transparent p-0 text-[28px] font-black leading-none tracking-[-0.04em] text-white ${focusRing}`}
         >
           <RollText text="JL" /><span className="text-[#FF3300]">.</span>
         </button>
 
         {/* Desktop menu */}
-        <div className="hidden items-center gap-7 md:flex lg:gap-9">
-          <ul className="m-0 flex list-none items-center gap-6 p-0 lg:gap-8">
+        <div className="hidden items-center gap-5 md:flex lg:gap-9">
+          <ul className="m-0 flex list-none items-center gap-5 p-0 lg:gap-8">
             {navItems.map((item) => {
               const active = activeSection === item.id;
               return (
@@ -159,6 +198,8 @@ function Navbar() {
           >
             <IoLogoGithub size={22} />
           </a>
+
+          <SoundToggle music={music} compact />
 
           <button type="button" onClick={handleResumeClick} className={resumeBtn}>
             <RollText text="Resume" />
@@ -229,6 +270,9 @@ function Navbar() {
             >
               <IoLogoGithub size={22} aria-hidden="true" /> <RollText text="GitHub" />
             </a>
+          </div>
+          <div className="mt-5">
+            <SoundToggle music={music} />
           </div>
         </div>
       )}
