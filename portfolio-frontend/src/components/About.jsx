@@ -10,6 +10,7 @@ import { GitHubCalendar } from 'react-github-calendar';
 import { Tooltip as ReactTooltip } from 'react-tooltip';
 import 'react-tooltip/dist/react-tooltip.css';
 import AboutIntro from './AboutIntro';
+import ContributionSnake from './ContributionSnake';
 
 const GITHUB_URL = 'https://github.com/JazeL2304';
 
@@ -67,6 +68,7 @@ function About() {
   // Total contributions, summed from the calendar's own data (the same number the calendar shows).
   const [total, setTotal] = useState(null);
   const totalRef = useRef(null);
+  const activityRef = useRef(null);
   const sumContributions = useCallback((data) => {
     const sum = data.reduce((acc, day) => acc + day.count, 0);
     if (totalRef.current !== sum) {
@@ -144,7 +146,7 @@ function About() {
           </div>
 
           {/* GitHub contributions (existing calendar) */}
-          <div className="mb-20 border-[3px] border-black bg-black p-6 text-white shadow-[8px_8px_0_#FF3300]">
+          <div ref={activityRef} className="mb-20 border-[3px] border-black bg-black p-6 text-white shadow-[8px_8px_0_#FF3300]">
             <div className="mb-6 flex items-center gap-4 border-b border-[#222] pb-4">
               <IoLogoGithub size={36} aria-hidden="true" />
               <div>
@@ -155,7 +157,7 @@ function About() {
               </div>
             </div>
             <div className="overflow-x-auto pb-3" style={{ scrollbarWidth: 'thin', scrollbarColor: '#333 #000' }}>
-              <div className="flex min-w-[800px] justify-center">
+              <div className="relative flex min-w-[800px] justify-center">
                 <GitHubCalendar
                   username="JazeL2304"
                   transformData={sumContributions}
@@ -168,11 +170,12 @@ function About() {
                   renderBlock={(block, activity) =>
                     React.cloneElement(block, {
                       'data-tooltip-id': 'react-tooltip',
-                      'data-tooltip-html': `${activity.count} contributions on ${activity.date}`,
+                      'data-tooltip-content': `${activity.count} contributions on ${activity.date}`,
                     })
                   }
                 />
                 <ReactTooltip id="react-tooltip" effect="solid" style={{ zIndex: 10001 }} />
+                <ContributionSnake ready={total !== null} trigger={activityRef} />
               </div>
             </div>
           </div>
