@@ -1,5 +1,5 @@
 import RollText from './RollText';
-import React from 'react';
+import React, { useCallback, useRef, useState } from 'react';
 import myPhoto from '../assets/photo/FOTO_JASTIN_1.webp';
 import worklightLogo from '../assets/logo/worklight.png';
 import iknowyouLogo from '../assets/logo/iknowyou.png';
@@ -59,7 +59,24 @@ const timeline = [
 const pressable =
   'nb-press transition-[transform,box-shadow] duration-150 motion-reduce:transition-none hover:translate-x-[3px] hover:translate-y-[3px]';
 
+// "586 contributions in the last year" once the calendar has loaded; no number before that.
+const contributionsText = (total) =>
+  total === null ? 'Contributions in the last year' : `${total} contributions in the last year`;
+
 function About() {
+  // Total contributions, summed from the calendar's own data (the same number the calendar shows).
+  const [total, setTotal] = useState(null);
+  const totalRef = useRef(null);
+  const sumContributions = useCallback((data) => {
+    const sum = data.reduce((acc, day) => acc + day.count, 0);
+    if (totalRef.current !== sum) {
+      totalRef.current = sum;
+      // transformData runs while the calendar renders: store the total right after.
+      queueMicrotask(() => setTotal(sum));
+    }
+    return data;
+  }, []);
+
   return (
     <>
       <AboutIntro />
@@ -86,7 +103,7 @@ function About() {
                 <IoLogoGithub size={28} aria-hidden="true" />
                 <span>
                   <span className="block text-[13px] font-bold tracking-[0.03em]"><RollText text="github.com/JazeL2304" /></span>
-                  <span className="mt-0.5 block text-[11px] text-[#888]"><RollText text="222 contributions in the last year" /></span>
+                  <span className="mt-0.5 block text-[11px] text-[#888]"><RollText text={contributionsText(total)} /></span>
                 </span>
                 <IoOpenOutline size={14} className="ml-auto text-[#888]" aria-hidden="true" />
               </a>
@@ -141,6 +158,7 @@ function About() {
               <div className="flex min-w-[800px] justify-center">
                 <GitHubCalendar
                   username="JazeL2304"
+                  transformData={sumContributions}
                   colorScheme="dark"
                   blockSize={14}
                   blockMargin={5}
