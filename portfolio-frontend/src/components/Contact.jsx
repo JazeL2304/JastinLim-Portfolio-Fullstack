@@ -258,7 +258,7 @@ function Contact() {
                   textMuted="text-gray-400"
                   neumorph="shadow-[8px_8px_16px_#0a0a0a,-8px_-8px_16px_#2a2a2a]"
                   neumorphInset="shadow-[inset_8px_8px_16px_#0a0a0a,inset_-8px_-8px_16px_#2a2a2a]"
-                  position={[0, 0, 20]}
+                  position={[0, 0, 17]}
                   fov={22}
                 />
               </WhenNear>

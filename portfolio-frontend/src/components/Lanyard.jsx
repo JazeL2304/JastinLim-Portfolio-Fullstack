@@ -25,7 +25,7 @@ const BLEED_BOTTOM = 110;
 // Card collider half size (matches the card mesh) and a little room for the clip and tilt.
 const CARD_HALF = { x: 0.8, y: 1.125 };
 const EDGE = 0.15;
-const ROPE = 1.5; // length of each of the three rope segments and of the card's top joint
+const ROPE = 1.35; // length of each of the three rope segments and of the card's top joint
 
 // Collision groups: rope beads (0) and card (1) as before; the invisible walls (2) only stop the card.
 const BEAD_GROUPS = interactionGroups(0, [0, 1]);
