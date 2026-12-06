@@ -62,6 +62,12 @@ body, html, #root {
   overflow-x: hidden;
 }
 
+/* clip (not hidden) below <html>: hidden would turn body and #root into scroll containers that never
+   scroll, which breaks position: sticky (the Contact lanyard). Browsers without clip keep hidden. */
+body, #root {
+  overflow-x: clip;
+}
+
 /* ============================================ */
 /* NEUBRUTALISM UTILITY CLASSES                 */
 /* ============================================ */

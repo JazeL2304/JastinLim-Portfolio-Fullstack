@@ -272,7 +272,8 @@ function Contact() {
             </form>
           </div>
 
-          <div className="flex flex-col items-center">
+          {/* Desktop: the lanyard stays in view (below the 64px navbar) while the form scrolls past. */}
+          <div className="flex flex-col items-center lg:sticky lg:top-[88px]">
             <div className="relative h-[520px] w-full max-w-[440px] lg:h-[600px]">
               <WhenNear fallback={lanyardFallback}>
                 <Lanyard

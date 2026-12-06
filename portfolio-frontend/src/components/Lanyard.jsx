@@ -77,13 +77,13 @@ function Scene({ baseZ, fov, columnHeight, gravity, isVisible, isMobile, onReady
   return (
     <Physics gravity={gravity} timeStep={1 / 60} colliders="hull" paused={!isVisible}>
       <Walls key={`${bounds.halfW}x${bounds.halfH}`} bounds={bounds} />
-      <Band isMobile={isMobile} bounds={bounds} onReady={onReady} />
+      <Band isMobile={isMobile} bounds={bounds} active={isVisible} onReady={onReady} />
     </Physics>
   );
 }
 
 // Optimized Band component
-const Band = memo(function Band({ maxSpeed = 80, minSpeed = 20, isMobile = false, bounds, onReady }) {
+const Band = memo(function Band({ maxSpeed = 80, minSpeed = 20, isMobile = false, bounds, active = true, onReady }) {
   const band = useRef();
   const fixed = useRef();
   const j1 = useRef();
@@ -137,6 +137,30 @@ const Band = memo(function Band({ maxSpeed = 80, minSpeed = 20, isMobile = false
   useRopeJoint(j2, j3, [[0, 0, 0], [0, 0, 0], ROPE]);
   useSphericalJoint(j3, card, [[0, 0, 0], [0, ROPE, 0]]);
 
+  // Coming back from a paused simulation (scrolled away): drop any leftover velocity, and if the card ended
+  // up outside the walls (or anywhere unexpected), hang the chain straight down again from the anchor.
+  const wasActive = useRef(active);
+  useEffect(() => {
+    const resumed = active && !wasActive.current;
+    wasActive.current = active;
+    if (!resumed || !card.current) return;
+    const bodies = [j1, j2, j3, card].map((ref) => ref.current).filter(Boolean);
+    bodies.forEach((b) => {
+      b.setLinvel({ x: 0, y: 0, z: 0 }, true);
+      b.setAngvel({ x: 0, y: 0, z: 0 }, true);
+    });
+    const p = card.current.translation();
+    const inside = Math.abs(p.x) <= bounds.halfW && Math.abs(p.y) <= bounds.halfH && Math.abs(p.z) < 2;
+    if (!inside || ![p.x, p.y, p.z].every(Number.isFinite)) {
+      const top = bounds.halfH + 0.1;
+      bodies.forEach((b, i) => {
+        b.setTranslation({ x: 0, y: top - ROPE * (i + 1), z: 0 }, true);
+        b.setRotation({ x: 0, y: 0, z: 0, w: 1 }, true);
+      });
+      [j1, j2].forEach((ref) => ref.current?.lerped?.copy(ref.current.translation()));
+    }
+  }, [active, bounds.halfW, bounds.halfH]);
+
   useEffect(() => {
     if (hovered) {
       document.body.style.cursor = dragged ? 'grabbing' : 'grab';
@@ -145,7 +169,8 @@ const Band = memo(function Band({ maxSpeed = 80, minSpeed = 20, isMobile = false
   }, [hovered, dragged]);
 
   // Optimized frame update
-  useFrame((state, delta) => {
+  useFrame((state, rawDelta) => {
+    const delta = Math.min(rawDelta, 1 / 30);
     if (dragged && card.current) {
       // Follow the pointer, but keep the whole card inside the canvas (positions are relative to the group).
       const maxX = bounds.halfW - CARD_HALF.x - EDGE;
