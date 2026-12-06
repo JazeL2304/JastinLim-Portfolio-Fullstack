@@ -13,7 +13,28 @@ import {
 import myPhoto from '../assets/photo/FOTO_JASTIN_1.webp';
 import ModalShell from './ModalShell';
 
-const Lanyard = lazy(() => import('./Lanyard'));
+const loadLanyard = () => import('./Lanyard');
+const Lanyard = lazy(loadLanyard);
+
+// Warm the lanyard chunk once the page has loaded and the browser is idle; importing it also preloads
+// card.glb and the strap texture (useGLTF.preload / useTexture.preload in Lanyard.jsx).
+function usePrefetchLanyard() {
+  useEffect(() => {
+    let idleId;
+    let timer;
+    const prefetch = () => {
+      if (window.requestIdleCallback) idleId = window.requestIdleCallback(() => loadLanyard(), { timeout: 4000 });
+      else timer = setTimeout(loadLanyard, 1500);
+    };
+    if (document.readyState === 'complete') prefetch();
+    else window.addEventListener('load', prefetch, { once: true });
+    return () => {
+      window.removeEventListener('load', prefetch);
+      if (idleId && window.cancelIdleCallback) window.cancelIdleCallback(idleId);
+      clearTimeout(timer);
+    };
+  }, []);
+}
 
 // ─── Result Modal ──────────────────────────────────────────────────
 function ResultModal({ modal, onClose }) {
@@ -70,7 +91,7 @@ function ResultModal({ modal, onClose }) {
 }
 
 // Mounts children only once the placeholder is near the viewport, so three.js and the lanyard load late.
-function WhenNear({ children, fallback, margin = '600px' }) {
+function WhenNear({ children, fallback, margin = '1500px' }) {
   const ref = useRef(null);
   const [near, setNear] = useState(false);
 
@@ -147,13 +168,12 @@ function Contact() {
     }
   };
 
+  usePrefetchLanyard();
+
+  // Until the 3D card is ready: only a thin static strap, never a photo.
   const lanyardFallback = (
-    <div className="flex h-full w-full items-center justify-center">
-      <img
-        src={myPhoto}
-        alt=""
-        className="block w-[62%] max-w-[260px] border-[3px] border-white object-cover shadow-[6px_6px_0_#FF3300] [aspect-ratio:3/4]"
-      />
+    <div aria-hidden="true" className="relative h-full w-full">
+      <span className="absolute left-1/2 top-0 block h-[40%] w-[2px] -translate-x-1/2 bg-[#333]" />
     </div>
   );
 

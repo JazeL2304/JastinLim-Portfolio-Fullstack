@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, memo, useMemo } from 'react';
+import { useCallback, useEffect, useRef, useState, memo, useMemo } from 'react';
 import { Canvas, extend, useFrame, useThree, events as pointerEvents } from '@react-three/fiber';
 import { useGLTF, useTexture, Environment, Lightformer } from '@react-three/drei';
 import {
@@ -59,7 +59,7 @@ function Walls({ bounds }) {
 
 // Keeps the card the same on-screen size as before the bleed: the camera backs off in proportion to the
 // extra canvas height. Reports the visible half size at z = 0 so walls and drag limits follow resizes.
-function Scene({ baseZ, fov, columnHeight, gravity, isVisible, isMobile }) {
+function Scene({ baseZ, fov, columnHeight, gravity, isVisible, isMobile, onReady }) {
   const { camera, size } = useThree();
   const [bounds, setBounds] = useState(null);
 
@@ -77,13 +77,13 @@ function Scene({ baseZ, fov, columnHeight, gravity, isVisible, isMobile }) {
   return (
     <Physics gravity={gravity} timeStep={1 / 60} colliders="hull" paused={!isVisible}>
       <Walls key={`${bounds.halfW}x${bounds.halfH}`} bounds={bounds} />
-      <Band isMobile={isMobile} bounds={bounds} />
+      <Band isMobile={isMobile} bounds={bounds} onReady={onReady} />
     </Physics>
   );
 }
 
 // Optimized Band component
-const Band = memo(function Band({ maxSpeed = 80, minSpeed = 20, isMobile = false, bounds }) {
+const Band = memo(function Band({ maxSpeed = 80, minSpeed = 20, isMobile = false, bounds, onReady }) {
   const band = useRef();
   const fixed = useRef();
   const j1 = useRef();
@@ -126,6 +126,11 @@ const Band = memo(function Band({ maxSpeed = 80, minSpeed = 20, isMobile = false
     fixed.current?.setTranslation({ x: 0, y: bounds.halfH + 0.1, z: 0 }, true);
     [card, j1, j2, j3].forEach((ref) => ref.current?.wakeUp());
   }, [bounds.halfH]);
+
+  // The card's assets have loaded once Band renders: let the canvas fade in.
+  useEffect(() => {
+    onReady?.();
+  }, [onReady]);
 
   useRopeJoint(fixed, j1, [[0, 0, 0], [0, 0, 0], ROPE]);
   useRopeJoint(j1, j2, [[0, 0, 0], [0, 0, 0], ROPE]);
@@ -284,6 +289,8 @@ export default function Lanyard({
   const [isVisible, setIsVisible] = useState(true);
   const [isMobile, setIsMobile] = useState(false);
   const [frame, setFrame] = useState(null);
+  const [ready, setReady] = useState(false);
+  const handleReady = useCallback(() => requestAnimationFrame(() => setReady(true)), []);
   const hostRef = useRef(null);
 
   // Bleed as far as BLEED_X allows without leaving the viewport (body clips horizontal overflow).
@@ -336,6 +343,8 @@ export default function Lanyard({
 
   return (
     <div ref={hostRef} data-cursor="DRAG" className="absolute inset-0">
+    {/* Same thin strap as the Suspense placeholder, kept until the card has faded in. */}
+    {!ready && <span aria-hidden="true" className="absolute left-1/2 top-0 block h-[40%] w-[2px] -translate-x-1/2 bg-[#333]" />}
     {frame && (
     <Canvas
       eventSource={hostRef}
@@ -363,6 +372,8 @@ export default function Lanyard({
         height: 'auto',
         zIndex: 1,
         pointerEvents: 'none',
+        opacity: ready ? 1 : 0,
+        transition: 'opacity 0.4s ease-out',
       }}
       frameloop={isVisible ? "always" : "demand"}
       dpr={[1, 2]}
@@ -376,6 +387,7 @@ export default function Lanyard({
         gravity={gravity}
         isVisible={isVisible}
         isMobile={isMobile}
+        onReady={handleReady}
       />
       <Environment blur={0.75}>
         <Lightformer
