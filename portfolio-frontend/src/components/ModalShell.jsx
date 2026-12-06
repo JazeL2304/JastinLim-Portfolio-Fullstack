@@ -9,6 +9,7 @@ function lockPageScroll() {
   locks += 1;
   if (locks > 1) return;
   const html = document.documentElement;
+  html.classList.add('modal-open');
   const { body } = document;
   const gutter = window.innerWidth - html.clientWidth;
   saved = { html: html.style.overflow, body: body.style.overflow, pad: body.style.paddingRight };
@@ -23,6 +24,7 @@ function unlockPageScroll() {
   if (locks > 0 || !saved) return;
   const html = document.documentElement;
   const { body } = document;
+  html.classList.remove('modal-open');
   html.style.overflow = saved.html;
   body.style.overflow = saved.body;
   body.style.paddingRight = saved.pad;

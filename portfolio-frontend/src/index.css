@@ -20,6 +20,11 @@
   border-radius: 50% !important;
 }
 
+/* Exception: pill shapes (the floating music player) */
+.nb-pill {
+  border-radius: 9999px !important;
+}
+
 /* Custom cursor (CustomCursor.jsx adds the class for a fine pointer only): hide the native cursor,
    except the text cursor in fields, where the custom one hides itself. */
 @media (pointer: fine) {
@@ -44,6 +49,15 @@
   overflow: hidden;
   overflow: clip;
   white-space: pre;
+}
+
+/* Floating music player: out of the way while a modal is open. */
+.music-player-layer {
+  transition: opacity 0.2s ease, visibility 0.2s;
+}
+html.modal-open .music-player-layer {
+  opacity: 0;
+  visibility: hidden;
 }
 
 /* Sound toggle equalizer: three bars bounce while the music plays. */

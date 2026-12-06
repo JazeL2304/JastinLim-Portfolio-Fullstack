@@ -11,6 +11,9 @@ import MarqueeTicker from './components/MarqueeTicker';
 import SectionBlocks from './components/SectionBlocks';
 import LoadingAnimation from './components/LoadingAnimation';
 import CustomCursor from './components/CustomCursor';
+import MusicPlayer from './components/MusicPlayer';
+import { useBackgroundMusic } from './lib/useBackgroundMusic';
+import { MusicContext } from './lib/musicContext';
 import { useSmoothScroll, useReducedMotion, prefersReducedMotion } from './lib/motion';
 
 // The custom cursor only makes sense with a real mouse.
@@ -23,6 +26,8 @@ function App() {
   const [isFinished, setIsFinished] = useState(prefersReducedMotion);
 
   useSmoothScroll(isFinished);
+  const music = useBackgroundMusic();
+  const playerShown = music.available && music.on;
 
   const handleLoadingComplete = useCallback(() => {
     setIsExiting(true);
@@ -43,6 +48,7 @@ function App() {
   }, [isFinished]);
 
   return (
+    <MusicContext.Provider value={music}>
     <div style={{ fontFamily: "'Space Grotesk', sans-serif", position: 'relative' }}>
       {hasFinePointer && !reduced && <CustomCursor />}
 
@@ -76,8 +82,12 @@ function App() {
           <Contact />
         </div>
         <Footer />
+        {/* Room under the footer while the floating player is up, so it never covers the end of the page. */}
+        <div aria-hidden="true" className="bg-black" style={{ height: playerShown ? 112 : 0 }} />
       </div>
+      <MusicPlayer />
     </div>
+    </MusicContext.Provider>
   );
 }
 

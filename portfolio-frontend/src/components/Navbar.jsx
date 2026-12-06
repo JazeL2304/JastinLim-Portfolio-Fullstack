@@ -3,7 +3,7 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { IoLogoGithub } from 'react-icons/io5';
 import cvFile from '../assets/cv/Jastin Lim-resume.pdf';
 import { gsap, scrollToTarget } from '../lib/motion';
-import { useBackgroundMusic } from '../lib/useBackgroundMusic';
+import { useMusic } from '../lib/musicContext';
 
 const NAV_HEIGHT = 64;
 const GITHUB_URL = 'https://github.com/JazeL2304';
@@ -72,13 +72,14 @@ function Equalizer({ playing }) {
 }
 
 // compact: between 768 and 1023px the desktop bar has no room for the label, so only the bars show.
-function SoundToggle({ music, compact = false }) {
-  if (!music.available) return null;
+function SoundToggle({ compact = false }) {
+  const music = useMusic();
+  if (!music?.available) return null;
   const text = music.on ? 'Sound on' : 'Sound off';
   return (
     <button
       type="button"
-      onClick={music.toggle}
+      onClick={music.toggleSound}
       aria-pressed={music.on}
       aria-label={compact ? text : undefined}
       className={`nb-press inline-flex cursor-pointer items-center gap-2 whitespace-nowrap border-[3px] px-3 py-[7px] text-[11px] font-bold uppercase tracking-[0.08em] shadow-[3px_3px_0_#FF3300] transition-[transform,box-shadow,background-color,color] duration-150 hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[1px_1px_0_#FF3300] motion-reduce:transition-none ${focusRing} ${
@@ -98,7 +99,6 @@ function SoundToggle({ music, compact = false }) {
 }
 
 function Navbar() {
-  const music = useBackgroundMusic();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState('');
 
@@ -199,7 +199,7 @@ function Navbar() {
             <IoLogoGithub size={22} />
           </a>
 
-          <SoundToggle music={music} compact />
+          <SoundToggle compact />
 
           <button type="button" onClick={handleResumeClick} className={resumeBtn}>
             <RollText text="Resume" />
@@ -272,7 +272,7 @@ function Navbar() {
             </a>
           </div>
           <div className="mt-5">
-            <SoundToggle music={music} />
+            <SoundToggle />
           </div>
         </div>
       )}
