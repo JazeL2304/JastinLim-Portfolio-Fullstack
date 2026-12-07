@@ -34,8 +34,10 @@ const canvasEvents = (store) => ({
 });
 
 // Keeps the card the same on-screen size as before the bleed: the camera backs off in proportion to the
-// extra canvas height. Reports the visible half size at z = 0 so the anchor and drop pose follow resizes.
-function Scene({ baseZ, fov, columnHeight, gravity, isVisible, started, isMobile, onReady }) {
+// extra canvas height. Reports the visible half size at z = 0 so the anchor and drop pose follow resizes,
+// and cx: the column's centre in world units. The bleed is not the same on both sides (it stops at the
+// viewport), so the column centre, and the "/ drag to interact" label under it, is not the canvas centre.
+function Scene({ baseZ, fov, columnHeight, columnShift, gravity, isVisible, started, isMobile, onReady }) {
   const { camera, size } = useThree();
   const [bounds, setBounds] = useState(null);
 
@@ -46,8 +48,10 @@ function Scene({ baseZ, fov, columnHeight, gravity, isVisible, started, isMobile
     camera.updateProjectionMatrix();
     const halfH = z * Math.tan(THREE.MathUtils.degToRad(fov / 2));
     const halfW = halfH * (size.width / size.height);
-    setBounds({ halfW: Math.round(halfW * 1000) / 1000, halfH: Math.round(halfH * 1000) / 1000 });
-  }, [camera, size.width, size.height, baseZ, fov, columnHeight]);
+    const cx = (columnShift * 2 * halfW) / size.width;
+    const round = (v) => Math.round(v * 1000) / 1000;
+    setBounds({ halfW: round(halfW), halfH: round(halfH), cx: round(cx) });
+  }, [camera, size.width, size.height, baseZ, fov, columnHeight, columnShift]);
 
   if (!bounds) return null;
   return (
@@ -96,14 +100,15 @@ const Band = memo(function Band({ maxSpeed = 80, minSpeed = 20, isMobile = false
   const [dragged, setDrag] = useState(false);
   const [hovered, setHover] = useState(false);
 
-  // The strap hangs from the top centre of the canvas, just above its edge; the card hangs straight below.
-  const [fixedPosition] = useState(() => [0, bounds.halfH + 0.1, 0]);
+  // The strap hangs from above the centre of the column (just above the canvas top); the card hangs
+  // straight below it, right above the "/ drag to interact" label.
+  const [fixedPosition] = useState(() => [bounds.cx, bounds.halfH + 0.1, 0]);
 
-  // Keep the anchor on the top edge when the canvas is resized.
+  // Keep the anchor there when the canvas is resized.
   useEffect(() => {
-    fixed.current?.setTranslation({ x: 0, y: bounds.halfH + 0.1, z: 0 }, true);
+    fixed.current?.setTranslation({ x: bounds.cx, y: bounds.halfH + 0.1, z: 0 }, true);
     [card, j1, j2, j3].forEach((ref) => ref.current?.wakeUp());
-  }, [bounds.halfH]);
+  }, [bounds.cx, bounds.halfH]);
 
   // The card's assets have loaded once Band renders: let the canvas fade in.
   useEffect(() => {
@@ -125,13 +130,14 @@ const Band = memo(function Band({ maxSpeed = 80, minSpeed = 20, isMobile = false
     if (bodies.some((b) => !b)) return;
     posed.current = true;
     const top = bounds.halfH + 0.1;
-    const x = Math.max(0, Math.min(2, bounds.halfW - CARD_HALF.x - EDGE));
+    const cx = bounds.cx;
+    const x = Math.max(0, Math.min(2, bounds.halfW - cx - CARD_HALF.x - EDGE));
     const cardY = bounds.halfH - EDGE - CARD_HALF.y - 0.25;
     const pose = [
-      { x: x / 3, y: top },
-      { x: (2 * x) / 3, y: top },
-      { x, y: cardY + ROPE },
-      { x, y: cardY },
+      { x: cx + x / 3, y: top },
+      { x: cx + (2 * x) / 3, y: top },
+      { x: cx + x, y: cardY + ROPE },
+      { x: cx + x, y: cardY },
     ];
     bodies.forEach((b, i) => {
       b.setTranslation({ ...pose[i], z: 0 }, true);
@@ -140,21 +146,21 @@ const Band = memo(function Band({ maxSpeed = 80, minSpeed = 20, isMobile = false
       b.setAngvel({ x: 0, y: 0, z: 0 }, true);
     });
     [j1, j2].forEach((ref) => ref.current.lerped?.copy(ref.current.translation()));
-  }, [started, bounds.halfW, bounds.halfH]);
+  }, [started, bounds.halfW, bounds.halfH, bounds.cx]);
 
   // Hang the chain and card straight down from the anchor, at rest.
   const rehang = useCallback(() => {
-    const top = fixed.current ? fixed.current.translation().y : bounds.halfH + 0.1;
+    const top = bounds.halfH + 0.1;
     [j1, j2, j3, card].forEach((ref, i) => {
       const b = ref.current;
       if (!b) return;
-      b.setTranslation({ x: 0, y: top - ROPE * (i + 1), z: 0 }, true);
+      b.setTranslation({ x: bounds.cx, y: top - ROPE * (i + 1), z: 0 }, true);
       b.setRotation({ x: 0, y: 0, z: 0, w: 1 }, true);
       b.setLinvel({ x: 0, y: 0, z: 0 }, true);
       b.setAngvel({ x: 0, y: 0, z: 0 }, true);
     });
     [j1, j2].forEach((ref) => ref.current?.lerped?.copy(ref.current.translation()));
-  }, [bounds.halfH]);
+  }, [bounds.cx, bounds.halfH]);
 
   // Coming back from a paused simulation (scrolled away): drop any leftover velocity, and if the card ended
   // up far from the anchor (or anywhere unexpected), hang it straight down again.
@@ -439,6 +445,7 @@ export default function Lanyard({
         baseZ={position[2]}
         fov={fov}
         columnHeight={frame.height}
+        columnShift={(frame.left - frame.right) / 2}
         gravity={gravity}
         isVisible={isVisible}
         started={started}
