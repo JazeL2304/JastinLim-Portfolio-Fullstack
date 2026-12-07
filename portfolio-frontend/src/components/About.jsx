@@ -46,7 +46,7 @@ const timeline = [
   },
   {
     title: 'Web Developer',
-    org: 'I Know You (PT Aku Fitra Padamu)',
+    org: 'PT Aku Fitra Padamu (I Know You)',
     period: 'Aug 2026 – Dec 2026',
     desc: 'Frontend for Rumah Keluarga IKY, a family edutech platform with quizzes, certificates and a rank system. Next.js, React and Tailwind CSS.',
     logo: iknowyouLogo,
