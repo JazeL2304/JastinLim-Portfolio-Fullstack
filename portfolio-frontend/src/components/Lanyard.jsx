@@ -1,15 +1,7 @@
 import { useCallback, useEffect, useRef, useState, memo, useMemo } from 'react';
 import { Canvas, extend, useFrame, useThree, events as pointerEvents } from '@react-three/fiber';
 import { useGLTF, useTexture, Environment, Lightformer } from '@react-three/drei';
-import {
-  BallCollider,
-  CuboidCollider,
-  Physics,
-  RigidBody,
-  interactionGroups,
-  useRopeJoint,
-  useSphericalJoint,
-} from '@react-three/rapier';
+import { BallCollider, CuboidCollider, Physics, RigidBody, useRopeJoint, useSphericalJoint } from '@react-three/rapier';
 import { MeshLineGeometry, MeshLineMaterial } from 'meshline';
 import * as THREE from 'three';
 
@@ -18,19 +10,18 @@ extend({ MeshLineGeometry, MeshLineMaterial });
 const cardGLB = '/models/card.glb';
 const lanyardTexture = '/models/lanyard.png';
 
-// The canvas reaches past its column (up to BLEED_X px each side, never past the viewport, and BLEED_BOTTOM
-// px below) so a swinging or dragged card is never cut off. Events still come from the column only.
-const BLEED_X = 120;
-const BLEED_BOTTOM = 110;
+// The canvas reaches well past its column (up to BLEED_X px each side, never past the viewport, and
+// BLEED_BOTTOM px below) so the card can be thrown and dragged freely without being cut off. It takes no
+// pointer events itself: they are read from the column only.
+const BLEED_X = 320;
+const BLEED_BOTTOM = 300;
 // Card collider half size (matches the card mesh) and a little room for the clip and tilt.
 const CARD_HALF = { x: 0.8, y: 1.125 };
 const EDGE = 0.15;
 const ROPE = 1.35; // length of each of the three rope segments and of the card's top joint
-
-// Collision groups: rope beads (0) and card (1) as before; the invisible walls (2) only stop the card.
-const BEAD_GROUPS = interactionGroups(0, [0, 1]);
-const CARD_GROUPS = interactionGroups(1, [0, 1, 2]);
-const WALL_GROUPS = interactionGroups(2, [1]);
+// Farther than this from the anchor (rope fully stretched plus generous slack) and not held: something went
+// wrong (a huge frame, a throw through the joints), so the card is hung straight down again.
+const MAX_REACH = ROPE * 4 + 6;
 
 // Pointer position relative to the (wider) canvas, though events are read from the column.
 const canvasEvents = (store) => ({
@@ -42,23 +33,8 @@ const canvasEvents = (store) => ({
   },
 });
 
-// Four fixed walls on the visible edges of the canvas (world units at z = 0).
-function Walls({ bounds }) {
-  const { halfW, halfH } = bounds;
-  const t = 0.5;
-  const far = 50;
-  return (
-    <RigidBody type="fixed" colliders={false}>
-      <CuboidCollider args={[t, far, t * 4]} position={[-(halfW - EDGE) - t, 0, 0]} collisionGroups={WALL_GROUPS} />
-      <CuboidCollider args={[t, far, t * 4]} position={[halfW - EDGE + t, 0, 0]} collisionGroups={WALL_GROUPS} />
-      <CuboidCollider args={[far, t, t * 4]} position={[0, -(halfH - EDGE) - t, 0]} collisionGroups={WALL_GROUPS} />
-      <CuboidCollider args={[far, t, t * 4]} position={[0, halfH - EDGE + t, 0]} collisionGroups={WALL_GROUPS} />
-    </RigidBody>
-  );
-}
-
 // Keeps the card the same on-screen size as before the bleed: the camera backs off in proportion to the
-// extra canvas height. Reports the visible half size at z = 0 so walls and drag limits follow resizes.
+// extra canvas height. Reports the visible half size at z = 0 so the anchor and drop pose follow resizes.
 function Scene({ baseZ, fov, columnHeight, gravity, isVisible, started, isMobile, onReady }) {
   const { camera, size } = useThree();
   const [bounds, setBounds] = useState(null);
@@ -76,7 +52,6 @@ function Scene({ baseZ, fov, columnHeight, gravity, isVisible, started, isMobile
   if (!bounds) return null;
   return (
     <Physics gravity={gravity} timeStep={1 / 60} colliders="hull" paused={!isVisible || !started}>
-      <Walls key={`${bounds.halfW}x${bounds.halfH}`} bounds={bounds} />
       <Band isMobile={isMobile} bounds={bounds} active={isVisible && started} started={started} onReady={onReady} />
     </Physics>
   );
@@ -91,6 +66,8 @@ const Band = memo(function Band({ maxSpeed = 80, minSpeed = 20, isMobile = false
   const j3 = useRef();
   const card = useRef();
   
+  const vec = useMemo(() => new THREE.Vector3(), []);
+  const dir = useMemo(() => new THREE.Vector3(), []);
   const ang = useMemo(() => new THREE.Vector3(), []);
   const rot = useMemo(() => new THREE.Vector3(), []);
   
@@ -115,6 +92,7 @@ const Band = memo(function Band({ maxSpeed = 80, minSpeed = 20, isMobile = false
       ])
   );
   
+  // false, or the offset from the card's centre to the point where it was grabbed (kept while dragging).
   const [dragged, setDrag] = useState(false);
   const [hovered, setHover] = useState(false);
 
@@ -164,8 +142,22 @@ const Band = memo(function Band({ maxSpeed = 80, minSpeed = 20, isMobile = false
     [j1, j2].forEach((ref) => ref.current.lerped?.copy(ref.current.translation()));
   }, [started, bounds.halfW, bounds.halfH]);
 
+  // Hang the chain and card straight down from the anchor, at rest.
+  const rehang = useCallback(() => {
+    const top = fixed.current ? fixed.current.translation().y : bounds.halfH + 0.1;
+    [j1, j2, j3, card].forEach((ref, i) => {
+      const b = ref.current;
+      if (!b) return;
+      b.setTranslation({ x: 0, y: top - ROPE * (i + 1), z: 0 }, true);
+      b.setRotation({ x: 0, y: 0, z: 0, w: 1 }, true);
+      b.setLinvel({ x: 0, y: 0, z: 0 }, true);
+      b.setAngvel({ x: 0, y: 0, z: 0 }, true);
+    });
+    [j1, j2].forEach((ref) => ref.current?.lerped?.copy(ref.current.translation()));
+  }, [bounds.halfH]);
+
   // Coming back from a paused simulation (scrolled away): drop any leftover velocity, and if the card ended
-  // up outside the walls (or anywhere unexpected), hang the chain straight down again from the anchor.
+  // up far from the anchor (or anywhere unexpected), hang it straight down again.
   const wasActive = useRef(active);
   useEffect(() => {
     const resumed = active && !wasActive.current;
@@ -177,16 +169,9 @@ const Band = memo(function Band({ maxSpeed = 80, minSpeed = 20, isMobile = false
       b.setAngvel({ x: 0, y: 0, z: 0 }, true);
     });
     const p = card.current.translation();
-    const inside = Math.abs(p.x) <= bounds.halfW && Math.abs(p.y) <= bounds.halfH && Math.abs(p.z) < 2;
-    if (!inside || ![p.x, p.y, p.z].every(Number.isFinite)) {
-      const top = bounds.halfH + 0.1;
-      bodies.forEach((b, i) => {
-        b.setTranslation({ x: 0, y: top - ROPE * (i + 1), z: 0 }, true);
-        b.setRotation({ x: 0, y: 0, z: 0, w: 1 }, true);
-      });
-      [j1, j2].forEach((ref) => ref.current?.lerped?.copy(ref.current.translation()));
-    }
-  }, [active, bounds.halfW, bounds.halfH]);
+    const inside = Math.abs(p.x) <= bounds.halfW && p.y >= -bounds.halfH && p.y <= bounds.halfH + 1 && Math.abs(p.z) < 3;
+    if (!inside || ![p.x, p.y, p.z].every(Number.isFinite)) rehang();
+  }, [active, bounds.halfW, bounds.halfH, rehang]);
 
   useEffect(() => {
     if (hovered) {
@@ -199,16 +184,19 @@ const Band = memo(function Band({ maxSpeed = 80, minSpeed = 20, isMobile = false
   useFrame((state, rawDelta) => {
     const delta = Math.min(rawDelta, 1 / 30);
     if (dragged && card.current) {
-      // Follow the pointer, but keep the whole card inside the canvas (positions are relative to the group).
-      const maxX = bounds.halfW - CARD_HALF.x - EDGE;
-      const maxY = bounds.halfH - CARD_HALF.y - EDGE - 0.3;
-      const x = THREE.MathUtils.clamp(state.pointer.x * bounds.halfW, -maxX, maxX);
-      const y = THREE.MathUtils.clamp(state.pointer.y * bounds.halfH, -maxY, maxY);
-
+      // As on the first version: the pointer is unprojected into the scene and the card keeps the offset of
+      // the point where it was grabbed, so it does not jump to the pointer. No limits: the card goes anywhere.
+      vec.set(state.pointer.x, state.pointer.y, 0.5).unproject(state.camera);
+      dir.copy(vec).sub(state.camera.position).normalize();
+      vec.add(dir.multiplyScalar(state.camera.position.length()));
       [card, j1, j2, j3, fixed].forEach(ref => ref.current?.wakeUp());
-
       // Rapier translations are in world space (the group offset only places bodies at creation).
-      card.current.setNextKinematicTranslation({ x, y, z: 0 });
+      card.current.setNextKinematicTranslation({ x: vec.x - dragged.x, y: vec.y - dragged.y, z: vec.z - dragged.z });
+    } else if (card.current && fixed.current) {
+      const p = card.current.translation();
+      const a = fixed.current.translation();
+      const far = Math.hypot(p.x - a.x, p.y - a.y, p.z - a.z) > MAX_REACH;
+      if (far || ![p.x, p.y, p.z].every(Number.isFinite)) rehang();
     }
     
     if (fixed.current) {
@@ -245,11 +233,8 @@ const Band = memo(function Band({ maxSpeed = 80, minSpeed = 20, isMobile = false
         ang.copy(card.current.angvel());
         rot.copy(card.current.rotation());
         
-        card.current.setAngvel({ 
-          x: ang.x * 0.97, 
-          y: ang.y - rot.y * 0.2,
-          z: ang.z * 0.97 
-        });
+        // First version's formula: free spin, with only a gentle pull back to facing front around y.
+        card.current.setAngvel({ x: ang.x, y: ang.y - rot.y * 0.25, z: ang.z });
       }
     }
   });
@@ -267,7 +252,9 @@ const Band = memo(function Band({ maxSpeed = 80, minSpeed = 20, isMobile = false
     onPointerDown: (e) => {
       e.target.setPointerCapture(e.pointerId);
       e.stopPropagation();
-      setDrag(true);
+      // Offset of the grabbed point from the card's centre (both in world space).
+      const c = card.current.translation();
+      setDrag(new THREE.Vector3(e.point.x - c.x, e.point.y - c.y, e.point.z - c.z));
     }
   }), []);
 
@@ -276,13 +263,13 @@ const Band = memo(function Band({ maxSpeed = 80, minSpeed = 20, isMobile = false
       <group position={fixedPosition}>
         <RigidBody ref={fixed} {...segmentProps} type="fixed" />
         <RigidBody position={[0, -ROPE, 0]} ref={j1} {...segmentProps}>
-          <BallCollider args={[0.1]} collisionGroups={BEAD_GROUPS} />
+          <BallCollider args={[0.1]} />
         </RigidBody>
         <RigidBody position={[0, -ROPE * 2, 0]} ref={j2} {...segmentProps}>
-          <BallCollider args={[0.1]} collisionGroups={BEAD_GROUPS} />
+          <BallCollider args={[0.1]} />
         </RigidBody>
         <RigidBody position={[0, -ROPE * 3, 0]} ref={j3} {...segmentProps}>
-          <BallCollider args={[0.1]} collisionGroups={BEAD_GROUPS} />
+          <BallCollider args={[0.1]} />
         </RigidBody>
         <RigidBody
           position={[0, -ROPE * 4, 0]}
@@ -293,7 +280,7 @@ const Band = memo(function Band({ maxSpeed = 80, minSpeed = 20, isMobile = false
           angularDamping={4}
           ccd
         >
-          <CuboidCollider args={[CARD_HALF.x, CARD_HALF.y, 0.01]} collisionGroups={CARD_GROUPS} />
+          <CuboidCollider args={[CARD_HALF.x, CARD_HALF.y, 0.01]} />
           <group
             scale={2.25}
             position={[0, -1.2, -0.05]}
