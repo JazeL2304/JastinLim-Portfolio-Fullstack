@@ -38,7 +38,7 @@ const INTEREST_NOTES = {
 const timeline = [
   {
     title: 'Freelance Developer',
-    org: 'PT Jadilah Terang Indonesia (Worklight)',
+    org: 'PT. Jadilah Terang Indonesia (Worklight)',
     period: 'Nov 2026 – Present',
     desc: 'Building the operations and integration modules of an internal ERP system with Laravel, PHP and MariaDB.',
     logo: worklightLogo,
@@ -46,7 +46,7 @@ const timeline = [
   },
   {
     title: 'Web Developer',
-    org: 'PT Aku Fitra Padamu (I Know You)',
+    org: 'PT. Aku Fitra Padamu (I Know You)',
     period: 'Aug 2026 – Dec 2026',
     desc: 'Frontend for Rumah Keluarga IKY, a family edutech platform with quizzes, certificates and a rank system. Next.js, React and Tailwind CSS.',
     logo: iknowyouLogo,
