@@ -9,7 +9,7 @@ import {
 import cvFile from '../assets/cv/Jastin Lim-resume.pdf';
 import HeroReveal from './HeroReveal';
 import HeroBackdrop from './HeroBackdrop';
-import { gsap, useGSAP, scrollToTarget, REDUCED_MOTION_QUERY } from '../lib/motion';
+import { gsap, useGSAP, scrollToTarget, REDUCED_MOTION_QUERY, ANTICIPATE_PIN } from '../lib/motion';
 
 const NAV_HEIGHT = 64;
 
@@ -155,7 +155,7 @@ function Hero() {
               end: '+=100%',
               pin: true,
               scrub: true,
-              anticipatePin: 1,
+              anticipatePin: ANTICIPATE_PIN,
               invalidateOnRefresh: true,
               onRefresh: () => {
                 buildMarker();
@@ -183,7 +183,7 @@ function Hero() {
       <section
         ref={sectionRef}
         aria-labelledby="hero-title"
-        className="hero relative z-10 flex min-h-[100svh] flex-col overflow-hidden bg-black px-5 pb-10 pt-[84px] text-white md:px-10 lg:block lg:h-[100svh] lg:min-h-[680px] lg:p-0"
+        className="hero relative z-10 flex min-h-[100svh] will-change-transform flex-col overflow-hidden bg-black px-5 pb-10 pt-[84px] text-white md:px-10 lg:block lg:h-[100svh] lg:min-h-[680px] lg:p-0"
         style={{ fontFamily: "'Space Grotesk', sans-serif" }}
       >
         <h1 id="hero-title" className="sr-only">

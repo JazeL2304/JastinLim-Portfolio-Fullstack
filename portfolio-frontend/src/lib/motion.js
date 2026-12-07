@@ -16,6 +16,12 @@ export const RESPECT_REDUCED_MOTION = false;
 gsap.registerPlugin(ScrollTrigger, Draggable, InertiaPlugin, DrawSVGPlugin, SplitText, useGSAP);
 ScrollTrigger.config({ ignoreMobileResize: true });
 
+// anticipatePin makes up for native scrolling that runs ahead of the main thread. With Lenis (mouse
+// wheel, desktop) scroll and ScrollTrigger update in the same frame, and anticipating only pins a
+// section early: it jumps up to the top before it gets there (about 20px on a slow wheel, 100px+ on a
+// fast one). Touch-only devices scroll natively, so they keep it.
+export const ANTICIPATE_PIN = ScrollTrigger.isTouch === 1 ? 1 : 0;
+
 const OS_REDUCED_QUERY = '(prefers-reduced-motion: reduce)';
 
 // Media queries for gsap.matchMedia. With the OS setting ignored, "motion" always matches and "reduced" never does.
@@ -106,6 +112,17 @@ export function useSmoothScroll(enabled = true) {
     }
     if (enabled) ScrollTrigger.refresh();
   }, [enabled, reduced]);
+
+  // Web fonts change text heights: measure the pins again once, when they are ready.
+  useEffect(() => {
+    let cancelled = false;
+    document.fonts?.ready.then(() => {
+      if (!cancelled) ScrollTrigger.refresh();
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 }
 
 export { gsap, ScrollTrigger, Draggable, InertiaPlugin, DrawSVGPlugin, SplitText, useGSAP };

@@ -1,5 +1,5 @@
 import { useId, useRef, useState } from 'react';
-import { gsap, Draggable, useGSAP, REDUCED_MOTION_QUERY, MOTION_OK_QUERY } from '../lib/motion';
+import { gsap, Draggable, useGSAP, REDUCED_MOTION_QUERY, MOTION_OK_QUERY, ANTICIPATE_PIN } from '../lib/motion';
 import ContourBackground from './ContourBackground';
 
 const SENTENCES = [
@@ -120,7 +120,7 @@ function AboutIntro() {
             end: '+=300%',
             pin: true,
             scrub: 0.6,
-            anticipatePin: 1,
+            anticipatePin: ANTICIPATE_PIN,
             onUpdate: (self) => {
               const p = self.progress;
               setIndex(p < SWITCH_AT[0] ? 0 : p < SWITCH_AT[1] ? 1 : 2);
