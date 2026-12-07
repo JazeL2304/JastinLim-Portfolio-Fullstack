@@ -45,7 +45,7 @@ const timeline = [
     active: true,
   },
   {
-    title: 'Web Developer',
+    title: 'Web Developer Intern',
     org: 'PT. Aku Fitra Padamu (I Know You)',
     period: 'Aug 2026 – Dec 2026',
     desc: 'Frontend for Rumah Keluarga IKY, a family edutech platform with quizzes, certificates and a rank system. Next.js, React and Tailwind CSS.',
@@ -54,7 +54,7 @@ const timeline = [
   {
     title: 'Fullstack Developer Intern',
     org: 'PT. Folks Global Group',
-    period: '2026',
+    period: 'Feb 2026 – Jul 2026',
     desc: 'Building and maintaining full-stack web applications. Collaborating with cross-functional teams to design, develop, and deploy scalable solutions for enterprise clients.',
     logo: folksLogo,
   },
