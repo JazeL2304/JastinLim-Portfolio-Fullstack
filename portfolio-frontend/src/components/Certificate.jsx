@@ -260,14 +260,16 @@ function Certificate() {
           </p>
         </div>
 
-        <div className="grid gap-10 pt-6 md:grid-cols-3 md:gap-8">
+        {/* 1 column on phones, 2 on tablets, 3 from 1024px; a short last row sits in the middle. */}
+        <div className="flex flex-wrap justify-center gap-10 pt-6 sm:gap-8">
           {ISSUERS.map((g) => (
-            <IssuerFolder
-              key={g.issuer}
-              group={g}
-              open={openIssuer === g.issuer}
-              onToggle={() => setOpenIssuer((cur) => (cur === g.issuer ? null : g.issuer))}
-            />
+            <div key={g.issuer} className="w-full sm:w-[calc((100%-2rem)/2)] lg:w-[calc((100%-4rem)/3)]">
+              <IssuerFolder
+                group={g}
+                open={openIssuer === g.issuer}
+                onToggle={() => setOpenIssuer((cur) => (cur === g.issuer ? null : g.issuer))}
+              />
+            </div>
           ))}
         </div>
 

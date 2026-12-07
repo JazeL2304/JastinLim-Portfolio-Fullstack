@@ -75,8 +75,9 @@ const pressable =
   'nb-press transition-[transform,box-shadow] duration-150 motion-reduce:transition-none hover:translate-x-[3px] hover:translate-y-[3px]';
 
 // Small bordered pop-up above a `group` element: scales and fades in on hover or keyboard focus.
+// Touch screens (no hover): a tap focuses the element and opens it, a tap elsewhere closes it.
 const popup =
-  'pointer-events-none absolute bottom-[calc(100%+12px)] z-30 origin-bottom-left translate-x-[var(--shift,0px)] scale-90 border-[3px] border-black bg-white px-3 py-2 text-left text-[12px] font-bold normal-case leading-snug tracking-normal text-black opacity-0 shadow-[4px_4px_0_#FF3300] transition-[scale,opacity] duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover:scale-100 group-hover:opacity-100 group-focus-visible:scale-100 group-focus-visible:opacity-100 motion-reduce:transition-none';
+  'pointer-events-none absolute bottom-[calc(100%+12px)] z-30 origin-bottom-left translate-x-[var(--shift,0px)] scale-90 border-[3px] border-black bg-white px-3 py-2 text-left text-[12px] font-bold normal-case leading-snug tracking-normal text-black opacity-0 shadow-[4px_4px_0_#FF3300] transition-[scale,opacity] duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover:scale-100 group-hover:opacity-100 group-focus-visible:scale-100 group-focus-visible:opacity-100 [@media(hover:none)]:group-focus:scale-100 [@media(hover:none)]:group-focus:opacity-100 motion-reduce:transition-none';
 
 // "586 contributions in the last year" once the calendar has loaded; no number before that.
 const contributionsText = (total) =>
@@ -307,7 +308,7 @@ function About() {
                     onFocus={fitTooltip}
                     className="group relative outline-none"
                   >
-                    <span className="block border-[3px] border-black bg-black px-3.5 py-1.5 text-[11px] font-bold tracking-[0.1em] text-white transition-[rotate,background-color,color] duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover:-rotate-3 group-hover:bg-[#FF3300] group-hover:text-black group-focus-visible:-rotate-3 group-focus-visible:bg-[#FF3300] group-focus-visible:text-black motion-reduce:transition-none">
+                    <span className="block border-[3px] border-black bg-black px-3.5 py-1.5 text-[11px] font-bold tracking-[0.1em] text-white transition-[rotate,background-color,color] duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover:-rotate-3 group-hover:bg-[#FF3300] group-hover:text-black group-focus-visible:-rotate-3 group-focus-visible:bg-[#FF3300] group-focus-visible:text-black [@media(hover:none)]:group-focus:-rotate-3 [@media(hover:none)]:group-focus:bg-[#FF3300] [@media(hover:none)]:group-focus:text-black motion-reduce:transition-none">
                       <RollText text={tag} />
                     </span>
                     <span

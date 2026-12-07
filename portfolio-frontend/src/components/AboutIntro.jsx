@@ -103,7 +103,8 @@ function AboutIntro() {
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
-      mm.add(MOTION_OK_QUERY, () => {
+      mm.add({ motion: MOTION_OK_QUERY, phone: '(max-width: 767.98px)' }, ({ conditions }) => {
+        if (!conditions.motion) return;
         const q = gsap.utils.selector(rootRef);
         const lines = q('[data-line]');
         const fills = q('[data-fill]');
@@ -111,13 +112,13 @@ function AboutIntro() {
         gsap.set(lines.slice(1), { yPercent: 110, autoAlpha: 0 });
         gsap.set(fills, { scaleX: 0 });
 
-        // 3 units of timeline = 3 screens of scroll; each sentence owns one unit.
+        // 3 units of timeline = 3 screens of scroll (2 on phones); each sentence owns one unit.
         const tl = gsap.timeline({
           defaults: { ease: 'none' },
           scrollTrigger: {
             trigger: rootRef.current,
             start: 'top top',
-            end: '+=300%',
+            end: conditions.phone ? '+=200%' : '+=300%',
             pin: true,
             scrub: 0.6,
             anticipatePin: ANTICIPATE_PIN,

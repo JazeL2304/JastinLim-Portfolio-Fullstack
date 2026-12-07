@@ -218,7 +218,7 @@ function Contact() {
               Open to internship opportunities, collaborations, or just a conversation about design and code.
             </p>
 
-            <ul className="m-0 grid list-none gap-4 p-0 sm:grid-cols-2">
+            <ul className="m-0 grid list-none gap-4 p-0 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
               {contactItems.map(({ label, value, link, ...item }) => {
                 const Icon = item.Icon;
                 return (
@@ -232,7 +232,7 @@ function Contact() {
                       <Icon size={22} className="shrink-0 text-[#FF3300]" aria-hidden="true" />
                       <span className="min-w-0">
                         <span className="block text-[11px] font-bold uppercase tracking-[0.12em] text-[#888]"><RollText text={label} /></span>
-                        <span className="block truncate text-[14px] font-bold">{value}</span>
+                        <span className="block text-[14px] font-bold [overflow-wrap:anywhere]">{value}</span>
                       </span>
                     </a>
                   </li>

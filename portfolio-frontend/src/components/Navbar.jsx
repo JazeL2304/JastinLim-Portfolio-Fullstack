@@ -233,9 +233,18 @@ function Navbar() {
         </button>
       </div>
 
-      {/* Mobile menu */}
-      {isMenuOpen && (
-        <div id="mobile-menu" className="border-t-[3px] border-[#FF3300] bg-black px-5 pb-6 pt-2 md:hidden">
+      {/* Mobile menu: slides open (row height 0fr -> 1fr) and fades; out of the tab order while closed. */}
+      <div
+        id="mobile-menu"
+        aria-hidden={!isMenuOpen}
+        // React 18 passes inert through as a plain attribute.
+        inert={isMenuOpen ? undefined : ''}
+        className={`grid transition-[grid-template-rows,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none md:hidden ${
+          isMenuOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
+        }`}
+      >
+        <div className="min-h-0 overflow-hidden">
+        <div className="max-h-[calc(100svh-64px)] overflow-y-auto overscroll-contain border-t-[3px] border-[#FF3300] bg-black px-5 pb-6 pt-2">
           <ul className="m-0 list-none p-0">
             {navItems.map((item) => {
               const active = activeSection === item.id;
@@ -275,7 +284,8 @@ function Navbar() {
             <SoundToggle />
           </div>
         </div>
-      )}
+        </div>
+      </div>
     </nav>
   );
 }
